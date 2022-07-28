@@ -1,0 +1,31 @@
+[submodule "OpenView.OpenSTLinux/layers/openembedded-core"]
+	path = OpenView.OpenSTLinux/layers/openembedded-core
+	url = http://git.openembedded.org/openembedded-core
+[submodule "OpenView.OpenSTLinux/layers/bitbake"]
+	path = OpenView.OpenSTLinux/layers/bitbake
+	url = http://git.openembedded.org/bitbake
+[submodule "OpenView.OpenSTLinux/layers/meta-openembedded"]
+	path = OpenView.OpenSTLinux/layers/meta-openembedded
+	url = http://git.openembedded.org/meta-openembedded
+[submodule "OpenView.OpenSTLinux/layers/meta-qt5"]
+	path = OpenView.OpenSTLinux/layers/meta-qt5
+	url = https://github.com/meta-qt5/meta-qt5
+[submodule "OpenView.OpenSTLinux/layers/meta-st/meta-st-openstlinux"]
+	path = OpenView.OpenSTLinux/layers/meta-st/meta-st-openstlinux
+	url = https://github.com/STMicroelectronics/meta-st-openstlinux
+[submodule "OpenView.OpenSTLinux/layers/meta-st/meta-st-stm32mp"]
+	path = OpenView.OpenSTLinux/layers/meta-st/meta-st-stm32mp
+	url = https://github.com/STMicroelectronics/meta-st-stm32mp
+[submodule "OpenView.OpenSTLinux/layers/meta-st/meta-st-stm32mp-addons"]
+	path = OpenView.OpenSTLinux/layers/meta-st/meta-st-stm32mp-addons
+	url = https://github.com/STMicroelectronics/meta-st-stm32mp-addons
+[submodule "OpenView.OpenSTLinux/layers/meta-st/scripts"]
+	path = OpenView.OpenSTLinux/layers/meta-st/scripts
+	url = https://github.com/STMicroelectronics/meta-st-scripts
+[submodule "OpenView.OpenSTLinux/layers/meta-st/meta-hlio-rcd"]
+	path = OpenView.OpenSTLinux/layers/meta-st/meta-hlio-rcd
+	url = git@ssh.dev.azure.com:v3/HeliosEngineering/Right%20Cost%20Display/meta-hlio-rcd
+	branch = dev
+[submodule "OpenView.OpenSTLinux/layers/meta-webkit"]
+	path = OpenView.OpenSTLinux/layers/meta-webkit
+	url = https://github.com/Igalia/meta-webkit
