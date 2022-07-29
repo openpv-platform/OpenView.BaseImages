@@ -25,6 +25,14 @@ steps:
     inlineScript: 'az vm start --resource-group TEST --name ahsokatest --subscription fc0bd536-bea7-4ed5-ad5a-4723c2ccd075'
 
 # Connect to VM and do work here
+- task: SSH@0
+  inputs:
+    sshEndpoint: 'Ahsoka Test VM'
+    runOptions: 'commands'
+    commands: |
+      echo "Hello World from Pipeline in VM"
+      ifconfig
+    readyTimeout: '20000'
 
 - task: AzureCLI@2
   inputs:
