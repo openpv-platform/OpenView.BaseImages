@@ -46,7 +46,7 @@ steps:
     runOptions: 'commands'
     commands: |
       echo "Hello World from Pipeline in VM"
-      git clone $(Build.Repository.Uri) -c http.extraheader="Authorization: Bearer $SYSTEM_ACCESSTOKEN"
+      git clone $(Build.Repository.Uri) -c http.extraheader="Authorization: Bearer $(System.AccessToken)"
     readyTimeout: '20000'
 
 # Temporary: Don't shut down Azure VM for development
