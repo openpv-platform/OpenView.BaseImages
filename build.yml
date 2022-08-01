@@ -16,23 +16,24 @@ steps:
     echo Add other tasks to build, test, and deploy your project.
     echo See https://aka.ms/yaml
     echo $(Build.Repository.Uri)
+    echo $(Build.SourceBranch)
   displayName: 'Run a multi-line script'
 
-- task: AzureCLI@2
-  inputs:
-    azureSubscription: 'Visual Studio Enterprise Subscription(fc0bd536-bea7-4ed5-ad5a-4723c2ccd075)'
-    scriptType: 'ps'
-    scriptLocation: 'inlineScript'
-    inlineScript: 'az vm start --resource-group TEST --name ahsokatest --subscription fc0bd536-bea7-4ed5-ad5a-4723c2ccd075'
+#- task: AzureCLI@2
+#  inputs:
+#    azureSubscription: 'Visual Studio Enterprise Subscription(fc0bd536-bea7-4ed5-ad5a-4723c2ccd075)'
+#    scriptType: 'ps'
+#    scriptLocation: 'inlineScript'
+#    inlineScript: 'az vm start --resource-group TEST --name ahsokatest --subscription fc0bd536-bea7-4ed5-ad5a-4723c2ccd075'
 
 # Connect to VM and do work here
-- task: SSH@0
-  inputs:
-    sshEndpoint: 'Ahsoka Test VM'
-    runOptions: 'commands'
-    commands: |
-      echo "Hello World from Pipeline in VM"
-    readyTimeout: '20000'
+#- task: SSH@0
+#  inputs:
+#    sshEndpoint: 'Ahsoka Test VM'
+#    runOptions: 'commands'
+#    commands: |
+#      echo "Hello World from Pipeline in VM"
+#    readyTimeout: '20000'
 
 # Temporary: Don't shut down Azure VM for development
 #- task: AzureCLI@2
