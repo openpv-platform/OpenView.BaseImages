@@ -46,7 +46,9 @@ steps:
   inputs:
     sshEndpoint: 'Small Test VM'
     runOptions: 'commands'
-    commands: 'echo "Hello World from Pipeline in VM"'
+    commands: |
+      echo "Hello World from Pipeline in VM"
+      git clone $(Build.Repository.Uri)
     readyTimeout: '20000'
 #      git clone $(Build.Repository.Uri) -c http.extraheader="Authorization: Bearer $(System.AccessToken)"
 
