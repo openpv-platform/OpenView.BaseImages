@@ -24,6 +24,10 @@ steps:
 #    git clone $(Build.Repository.Uri) -c http.extraheader="Authorization: Bearer $SYSTEM_ACCESSTOKEN"
 - bash: |
     git clone $(Build.Repository.Uri) -c http.extraheader="Authorization: Bearer $SYSTEM_ACCESSTOKEN" GitTempDir
+    cd GitTempDir
+    ls -all GitTempDir
+    git checkout $(Build.SourceBranch)
+    ls -all GitTempDir
   env:
     SYSTEM_ACCESSTOKEN: $(System.AccessToken)
   displayName: 'Run a multi-line script'
