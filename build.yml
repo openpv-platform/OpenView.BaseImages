@@ -48,7 +48,7 @@ steps:
     runOptions: 'commands'
     commands: |
       echo "Hello World from Pipeline in VM"
-      git clone $(Build.Repository.Uri)
+      git clone Enovation@vs-ssh.visualstudio.com:v3/Enovation/Engineering/Ahsoka.BaseImages
     readyTimeout: '20000'
 #      git clone $(Build.Repository.Uri) -c http.extraheader="Authorization: Bearer $(System.AccessToken)"
 
