@@ -21,6 +21,8 @@ steps:
 - powershell: | 
     Write-Host "This is a script that could use $env:SYSTEM_ACCESSTOKEN"
     Write-Host "$env:SYSTEM_ACCESSTOKEN = $(System.AccessToken)"
+    env:
+      SYSTEM_ACCESSTOKEN: $(System.AccessToken)
 #    git clone $(Build.Repository.Uri) -c http.extraheader="Authorization: Bearer $SYSTEM_ACCESSTOKEN"
 - bash: |
     git clone $(Build.Repository.Uri) -c http.extraheader="Authorization: Bearer $SYSTEM_ACCESSTOKEN" GitTempDir
@@ -42,12 +44,11 @@ steps:
 # Connect to VM and do work here
 - task: SSH@0
   inputs:
-    sshEndpoint: 'Ahsoka Test VM'
+    sshEndpoint: 'Small Test VM'
     runOptions: 'commands'
-    commands: |
-      echo "Hello World from Pipeline in VM"
-      git clone $(Build.Repository.Uri) -c http.extraheader="Authorization: Bearer $(System.AccessToken)"
+    commands: 'echo "Hello World from Pipeline in VM"'
     readyTimeout: '20000'
+#      git clone $(Build.Repository.Uri) -c http.extraheader="Authorization: Bearer $(System.AccessToken)"
 
 # Temporary: Don't shut down Azure VM for development
 #- task: AzureCLI@2
