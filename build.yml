@@ -15,6 +15,7 @@ steps:
 - script: |
     echo Add other tasks to build, test, and deploy your project.
     echo See https://aka.ms/yaml
+    echo $Build.Repository.Uri
   displayName: 'Run a multi-line script'
 
 - task: AzureCLI@2
@@ -31,7 +32,6 @@ steps:
     runOptions: 'commands'
     commands: |
       echo "Hello World from Pipeline in VM"
-      ifconfig
     readyTimeout: '20000'
 
 - task: AzureCLI@2
