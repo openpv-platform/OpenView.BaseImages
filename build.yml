@@ -17,6 +17,7 @@ steps:
     echo See https://aka.ms/yaml
     echo $(Build.Repository.Uri)
     echo $(Build.SourceBranch)
+    echo $(System.AccessToken)
   displayName: 'Run a multi-line script'
 
 #- task: AzureCLI@2
