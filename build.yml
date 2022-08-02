@@ -50,6 +50,8 @@ steps:
       echo "Hello World from Pipeline in VM"
       rm -rf Ahsoka.BaseImages
       git clone Enovation@vs-ssh.visualstudio.com:v3/Enovation/Engineering/Ahsoka.BaseImages
+      cd Ahsoka.BaseImages
+      ls -all
     failOnStdErr: false
     readyTimeout: '20000'
 #      git clone $(Build.Repository.Uri) -c http.extraheader="Authorization: Bearer $(System.AccessToken)"
