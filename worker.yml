@@ -5,9 +5,8 @@
 
 trigger: none
 
-pool:
-  vmImage: windows-latest
+pool: SmallTestPool
 
 steps:
-- script: echo Hello, world!
+- script: echo Hello, world from SmallTestAgent in VM!
   displayName: 'Run a one-line script'
