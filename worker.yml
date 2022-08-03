@@ -10,7 +10,10 @@ resources:
   pipelines:
   - pipeline: ahsokabaseimages # Name of the pipeline resource.
     source: Ahsoka.BaseImages # The name of the pipeline referenced by this pipeline resource.
-    trigger: true # Run YoctoWorker pipeline when any run of Ahsoka.BaseImages completes
+    trigger: # Run YoctoWorker pipeline when any run of Ahsoka.BaseImages completes
+      branches:
+        include: 
+        - azure-pipelines
 
 steps:
 - bash: echo "Ran YoctoWorker pipeline after main build pipeline"
