@@ -1,0 +1,66 @@
+# Starter pipeline
+# Start with a minimal pipeline that you can customize to build and deploy your code.
+# Add steps that build, run tests, deploy, and more:
+# https://aka.ms/yaml
+
+trigger: none
+
+pool:
+  vmImage: windows-latest
+
+steps:
+- script: echo Hello, world!
+  displayName: 'Run a one-line script'
+
+- script: |
+    echo Add other tasks to build, test, and deploy your project.
+    echo See https://aka.ms/yaml
+    echo $(Build.Repository.Uri)
+    echo $(Build.SourceBranch)
+    echo $(System.AccessToken)
+  displayName: 'Run a multi-line script'
+
+# Start VM to do work
+- task: AzureCLI@2
+  inputs:
+    azureSubscription: 'Visual Studio Enterprise Subscription(fc0bd536-bea7-4ed5-ad5a-4723c2ccd075)'
+    scriptType: 'ps'
+    scriptLocation: 'inlineScript'
+    inlineScript: 'az vm start --resource-group Test --name smalltest --subscription fc0bd536-bea7-4ed5-ad5a-4723c2ccd075'
+#    inlineScript: 'az vm start --resource-group TEST --name ahsokatest --subscription fc0bd536-bea7-4ed5-ad5a-4723c2ccd075'
+
+# Start agent in VM to run worker pipeline
+- task: AzureCLI@2
+  inputs:
+    azureSubscription: 'Visual Studio Enterprise Subscription(fc0bd536-bea7-4ed5-ad5a-4723c2ccd075)'
+    scriptType: 'ps'
+    scriptLocation: 'inlineScript'
+    inlineScript: 'az vm run-command invoke -g Test -n smalltest --command-id RunShellScript --scripts "sudo -u azureuser /home/azureuser/myagent/run.sh &"'
+
+# Connect to VM and do work here
+- task: SSH@0
+  inputs:
+    sshEndpoint: 'Small Test VM'
+    runOptions: 'commands'
+    commands: |
+      echo "Hello World from Pipeline in VM"
+    failOnStdErr: false
+    readyTimeout: '20000'
+#      git clone $(Build.Repository.Uri) -c http.extraheader="Authorization: Bearer $(System.AccessToken)"
+
+# Temporary: Don't shut down Azure VM for development
+#- task: AzureCLI@2
+#  inputs:
+#    azureSubscription: 'Visual Studio Enterprise Subscription(fc0bd536-bea7-4ed5-ad5a-4723c2ccd075)'
+#    scriptType: 'ps'
+#    scriptLocation: 'inlineScript'
+#    inlineScript: 'az vm stop --resource-group TEST --name ahsokatest --subscription fc0bd536-bea7-4ed5-ad5a-4723c2ccd075'
+#  condition: always()
+
+#- task: AzureCLI@2
+#  inputs:
+#    azureSubscription: 'Visual Studio Enterprise Subscription(fc0bd536-bea7-4ed5-ad5a-4723c2ccd075)'
+#    scriptType: 'ps'
+#    scriptLocation: 'inlineScript'
+#    inlineScript: 'az vm deallocate --resource-group TEST --name ahsokatest --subscription fc0bd536-bea7-4ed5-ad5a-4723c2ccd075'
+#  condition: always()
