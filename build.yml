@@ -18,28 +18,24 @@ steps:
     echo $(Build.Repository.Uri)
     echo $(Build.SourceBranch)
     echo $(System.AccessToken)
-- powershell: | 
-    Write-Host "This is a script that could use $env:SYSTEM_ACCESSTOKEN"
-    Write-Host "$env:SYSTEM_ACCESSTOKEN = $(System.AccessToken)"
-#    env:
-#      SYSTEM_ACCESSTOKEN: $(System.AccessToken)
-#    git clone $(Build.Repository.Uri) -c http.extraheader="Authorization: Bearer $SYSTEM_ACCESSTOKEN"
-- bash: |
-    git clone $(Build.Repository.Uri) -c http.extraheader="Authorization: Bearer $SYSTEM_ACCESSTOKEN" GitTempDir
-#    cd GitTempDir
-#    ls -all
-#    git checkout $(Build.SourceBranch)
-#    ls -all
-  env:
-    SYSTEM_ACCESSTOKEN: $(System.AccessToken)
   displayName: 'Run a multi-line script'
 
-#- task: AzureCLI@2
-#  inputs:
-#    azureSubscription: 'Visual Studio Enterprise Subscription(fc0bd536-bea7-4ed5-ad5a-4723c2ccd075)'
-#    scriptType: 'ps'
-#    scriptLocation: 'inlineScript'
+# Start VM to do work
+- task: AzureCLI@2
+  inputs:
+    azureSubscription: 'Visual Studio Enterprise Subscription(fc0bd536-bea7-4ed5-ad5a-4723c2ccd075)'
+    scriptType: 'ps'
+    scriptLocation: 'inlineScript'
+    inlineScript: 'az vm start --resource-group Test --name smalltest --subscription fc0bd536-bea7-4ed5-ad5a-4723c2ccd075'
 #    inlineScript: 'az vm start --resource-group TEST --name ahsokatest --subscription fc0bd536-bea7-4ed5-ad5a-4723c2ccd075'
+
+# Start agent in VM to run worker pipeline
+- task: AzureCLI@2
+  inputs:
+    azureSubscription: 'Visual Studio Enterprise Subscription(fc0bd536-bea7-4ed5-ad5a-4723c2ccd075)'
+    scriptType: 'ps'
+    scriptLocation: 'inlineScript'
+    inlineScript: 'az vm run-command invoke -g Test -n smalltest --command-id RunShellScript --scripts "sudo -u azureuser /home/azureuser/myagent/run.sh &"'
 
 # Connect to VM and do work here
 - task: SSH@0
@@ -48,10 +44,6 @@ steps:
     runOptions: 'commands'
     commands: |
       echo "Hello World from Pipeline in VM"
-      rm -rf Ahsoka.BaseImages
-      git clone Enovation@vs-ssh.visualstudio.com:v3/Enovation/Engineering/Ahsoka.BaseImages
-      cd Ahsoka.BaseImages
-      ls -all
     failOnStdErr: false
     readyTimeout: '20000'
 #      git clone $(Build.Repository.Uri) -c http.extraheader="Authorization: Bearer $(System.AccessToken)"
