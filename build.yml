@@ -48,6 +48,15 @@ steps:
     readyTimeout: '20000'
 #      git clone $(Build.Repository.Uri) -c http.extraheader="Authorization: Bearer $(System.AccessToken)"
 
+- task: TriggerPipeline@2
+  inputs:
+    serviceConnection: 'Enovation DevOps API'
+    project: '5a07c25a-3a0f-4318-9aa5-b4a805be7b01'
+    Pipeline: 'Build'
+    buildDefinition: '101'
+    Branch: $(Build.SourceBranchName)
+    buildapiversion: '6.0'
+
 # Temporary: Don't shut down Azure VM for development
 #- task: AzureCLI@2
 #  inputs:
