@@ -38,23 +38,23 @@ steps:
     inlineScript: 'az vm run-command invoke -g Test -n smalltest --command-id RunShellScript --scripts "sudo -u azureuser /home/azureuser/myagent/run.sh &"'
 
 # Connect to VM and do work here
-- task: SSH@0
-  inputs:
-    sshEndpoint: 'Small Test VM'
-    runOptions: 'commands'
-    commands: |
-      echo "Hello World from Pipeline in VM"
-    failOnStdErr: false
-    readyTimeout: '20000'
+#- task: SSH@0
+#  inputs:
+#    sshEndpoint: 'Small Test VM'
+#    runOptions: 'commands'
+#    commands: |
+#      echo "Hello World from Pipeline in VM"
+#    failOnStdErr: false
+#    readyTimeout: '20000'
 #      git clone $(Build.Repository.Uri) -c http.extraheader="Authorization: Bearer $(System.AccessToken)"
 
 - task: TriggerPipeline@2
   inputs:
     serviceConnection: 'Enovation DevOps API'
-    project: '5a07c25a-3a0f-4318-9aa5-b4a805be7b01'
+    project: 'Engineering'
     Pipeline: 'Build'
-    buildDefinition: '101'
-    Branch: $(Build.SourceBranchName)
+    buildDefinition: 'YoctoWorker'
+    Branch: '$(Build.SourceBranchName)'
     buildapiversion: '6.0'
 
 # Temporary: Don't shut down Azure VM for development
