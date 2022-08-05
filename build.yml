@@ -56,20 +56,3 @@ steps:
     buildDefinition: 'YoctoWorker'
     Branch: '$(Build.SourceBranchName)'
     buildapiversion: '6.0'
-
-# Temporary: Don't shut down Azure VM for development
-#- task: AzureCLI@2
-#  inputs:
-#    azureSubscription: 'Visual Studio Enterprise Subscription(fc0bd536-bea7-4ed5-ad5a-4723c2ccd075)'
-#    scriptType: 'ps'
-#    scriptLocation: 'inlineScript'
-#    inlineScript: 'az vm stop --resource-group TEST --name ahsokatest --subscription fc0bd536-bea7-4ed5-ad5a-4723c2ccd075'
-#  condition: always()
-
-#- task: AzureCLI@2
-#  inputs:
-#    azureSubscription: 'Visual Studio Enterprise Subscription(fc0bd536-bea7-4ed5-ad5a-4723c2ccd075)'
-#    scriptType: 'ps'
-#    scriptLocation: 'inlineScript'
-#    inlineScript: 'az vm deallocate --resource-group TEST --name ahsokatest --subscription fc0bd536-bea7-4ed5-ad5a-4723c2ccd075'
-#  condition: always()
