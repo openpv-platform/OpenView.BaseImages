@@ -6,6 +6,12 @@
 trigger: none
 pool: SmallTestPool
 
+resources:
+  pipelines:
+  - pipeline: yoctoworkertrigger # Name of the pipeline resource.
+    source: YoctoBuilder # The name of the pipeline referenced by this pipeline resource.
+    trigger: true # Run YoctoWorker pipeline when any run of YoctoBuilder completes
+
 #resources:
 #  pipelines:
 #  - pipeline: ahsokabaseimages # Name of the pipeline resource.
@@ -18,13 +24,3 @@ steps:
   displayName: 'Run a one-line script'
 
 # Do Yocto build and collect output artifacts
-
-# Trigger cleanup pipeline to release VM resources
-- task: TriggerPipeline@2
-  inputs:
-    serviceConnection: 'Enovation DevOps API'
-    project: 'Engineering'
-    Pipeline: 'Build'
-    buildDefinition: 'YoctoCleanup'
-    Branch: '$(Build.SourceBranchName)'
-    buildapiversion: '6.0'
