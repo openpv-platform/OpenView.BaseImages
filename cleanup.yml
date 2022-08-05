@@ -4,33 +4,19 @@
 # https://aka.ms/yaml
 
 trigger: none
-pool: SmallTestPool
 
-#resources:
-#  pipelines:
-#  - pipeline: ahsokabaseimages # Name of the pipeline resource.
-#    source: YoctoBuilder # The name of the pipeline referenced by this pipeline resource.
-#    trigger: true # Run YoctoWorker pipeline when any run of Ahsoka.BaseImages completes
+pool:
+  vmImage: windows-latest
 
 steps:
-- bash: echo "Ran YoctoWorker pipeline after main build pipeline"
-- script: echo Hello, world from SmallTestAgent in VM!
+- script: echo Shutting down AzureVM!
   displayName: 'Run a one-line script'
 
-
 # Temporary: Don't shut down Azure VM for development
-#- task: AzureCLI@2
-#  inputs:
-#    azureSubscription: 'Visual Studio Enterprise Subscription(fc0bd536-bea7-4ed5-ad5a-4723c2ccd075)'
-#    scriptType: 'ps'
-#    scriptLocation: 'inlineScript'
-#    inlineScript: 'az vm stop --resource-group TEST --name ahsokatest --subscription fc0bd536-bea7-4ed5-ad5a-4723c2ccd075'
-#  condition: always()
-
 - task: AzureCLI@2
   inputs:
     azureSubscription: 'Visual Studio Enterprise Subscription(fc0bd536-bea7-4ed5-ad5a-4723c2ccd075)'
-    scriptType: 'bash'
+    scriptType: 'ps'
     scriptLocation: 'inlineScript'
     inlineScript: 'az vm deallocate --resource-group Test --name smalltest --subscription fc0bd536-bea7-4ed5-ad5a-4723c2ccd075'
   condition: always()
