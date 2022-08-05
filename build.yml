@@ -37,17 +37,6 @@ steps:
     scriptLocation: 'inlineScript'
     inlineScript: 'az vm run-command invoke -g Test -n smalltest --command-id RunShellScript --scripts "sudo -u azureuser /home/azureuser/myagent/run.sh &"'
 
-# Connect to VM and do work here
-#- task: SSH@0
-#  inputs:
-#    sshEndpoint: 'Small Test VM'
-#    runOptions: 'commands'
-#    commands: |
-#      echo "Hello World from Pipeline in VM"
-#    failOnStdErr: false
-#    readyTimeout: '20000'
-#      git clone $(Build.Repository.Uri) -c http.extraheader="Authorization: Bearer $(System.AccessToken)"
-
 - task: TriggerPipeline@2
   inputs:
     serviceConnection: 'Enovation DevOps API'
