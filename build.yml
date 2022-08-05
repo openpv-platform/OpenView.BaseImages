@@ -37,11 +37,11 @@ steps:
     scriptLocation: 'inlineScript'
     inlineScript: 'az vm run-command invoke -g Test -n smalltest --command-id RunShellScript --scripts "sudo -u azureuser /home/azureuser/myagent/run.sh &"'
 
-- task: TriggerPipeline@2
-  inputs:
-    serviceConnection: 'Enovation DevOps API'
-    project: 'Engineering'
-    Pipeline: 'Build'
-    buildDefinition: 'YoctoWorker'
-    Branch: '$(Build.SourceBranchName)'
-    buildapiversion: '6.0'
+#- task: TriggerPipeline@2
+#  inputs:
+#    serviceConnection: 'Enovation DevOps API'
+#    project: 'Engineering'
+#    Pipeline: 'Build'
+#    buildDefinition: 'YoctoWorker'
+#    Branch: '$(Build.SourceBranchName)'
+#    buildapiversion: '6.0'
