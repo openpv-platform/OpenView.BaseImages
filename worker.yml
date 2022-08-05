@@ -17,20 +17,14 @@ steps:
 - script: echo Hello, world from SmallTestAgent in VM!
   displayName: 'Run a one-line script'
 
+# Do Yocto build and collect output artifacts
 
-# Temporary: Don't shut down Azure VM for development
-#- task: AzureCLI@2
-#  inputs:
-#    azureSubscription: 'Visual Studio Enterprise Subscription(fc0bd536-bea7-4ed5-ad5a-4723c2ccd075)'
-#    scriptType: 'ps'
-#    scriptLocation: 'inlineScript'
-#    inlineScript: 'az vm stop --resource-group TEST --name ahsokatest --subscription fc0bd536-bea7-4ed5-ad5a-4723c2ccd075'
-#  condition: always()
-
-- task: AzureCLI@2
+# Trigger cleanup pipeline to release VM resources
+- task: TriggerPipeline@2
   inputs:
-    azureSubscription: 'Visual Studio Enterprise Subscription(fc0bd536-bea7-4ed5-ad5a-4723c2ccd075)'
-    scriptType: 'bash'
-    scriptLocation: 'inlineScript'
-    inlineScript: 'az vm deallocate --resource-group Test --name smalltest --subscription fc0bd536-bea7-4ed5-ad5a-4723c2ccd075'
-  condition: always()
+    serviceConnection: 'Enovation DevOps API'
+    project: 'Engineering'
+    Pipeline: 'Build'
+    buildDefinition: 'YoctoCleanup'
+    Branch: '$(Build.SourceBranchName)'
+    buildapiversion: '6.0'
