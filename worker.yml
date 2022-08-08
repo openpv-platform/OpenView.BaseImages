@@ -25,4 +25,4 @@ steps:
       # Write your commands here
       echo 'Hello Bash Script'
       echo 'Branch name in bash $(Build.SourceBranchName)'
-    workingDirectory: '~/'
+    workingDirectory: '/home/azureuser'
