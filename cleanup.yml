@@ -7,7 +7,7 @@ resources:
   pipelines:
   - pipeline: yoctocleanuptrigger # Name of the pipeline resource.
     source: YoctoWorker # The name of the pipeline referenced by this pipeline resource.
-    trigger: true # Run YoctoCleanup pipeline when any run of YoctoWorker completes
+    trigger: none # Run YoctoCleanup pipeline when any run of YoctoWorker completes
 
 steps:
 - script: echo Shutting down AzureVM!
