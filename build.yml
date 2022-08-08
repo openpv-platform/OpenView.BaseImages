@@ -9,16 +9,8 @@ pool:
   vmImage: windows-latest
 
 steps:
-- script: echo Hello, world!
-  displayName: 'Run a one-line script'
-
-- script: |
-    echo Add other tasks to build, test, and deploy your project.
-    echo See https://aka.ms/yaml
-    echo $(Build.Repository.Uri)
-    echo $(Build.SourceBranch)
-    echo $(System.AccessToken)
-  displayName: 'Run a multi-line script'
+- script: echo Starting Ahsoka.BaseImages Yocto Build
+  displayName: 'Ahsoka.BaseImages Build'
 
 # Start VM to do work
 - task: AzureCLI@2
@@ -36,12 +28,3 @@ steps:
     scriptType: 'ps'
     scriptLocation: 'inlineScript'
     inlineScript: 'az vm run-command invoke -g Test -n smalltest --command-id RunShellScript --scripts "sudo -u azureuser /home/azureuser/myagent/run.sh &"'
-
-#- task: TriggerPipeline@2
-#  inputs:
-#    serviceConnection: 'Enovation DevOps API'
-#    project: 'Engineering'
-#    Pipeline: 'Build'
-#    buildDefinition: 'YoctoWorker'
-#    Branch: '$(Build.SourceBranchName)'
-#    buildapiversion: '6.0'
