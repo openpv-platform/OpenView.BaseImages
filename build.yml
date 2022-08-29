@@ -22,9 +22,9 @@ steps:
 #    inlineScript: 'az vm start --resource-group Ahsoka --name ahsokabuilder --subscription fc0bd536-bea7-4ed5-ad5a-4723c2ccd075'
 
 # Start agent in VM to run worker pipeline
-#- task: AzureCLI@2
-#  inputs:
-#    azureSubscription: 'Visual Studio Enterprise Subscription(fc0bd536-bea7-4ed5-ad5a-4723c2ccd075)'
-#    scriptType: 'ps'
-#    scriptLocation: 'inlineScript'
-#    inlineScript: 'az vm run-command invoke -g Ahsoka -n ahsokatester --command-id RunShellScript --scripts "sudo chown azureuser /mnt && mkdir /mnt/agent_work && sudo -u azureuser /home/azureuser/myagent/run.sh &"'
+- task: AzureCLI@2
+  inputs:
+    azureSubscription: 'Visual Studio Enterprise Subscription(fc0bd536-bea7-4ed5-ad5a-4723c2ccd075)'
+    scriptType: 'ps'
+    scriptLocation: 'inlineScript'
+    inlineScript: 'az vm run-command invoke -g Ahsoka -n ahsokatester --command-id RunShellScript --scripts "sudo mkdir /mnt/agent_work && sudo chown azureuser /mnt/agent_work"'
