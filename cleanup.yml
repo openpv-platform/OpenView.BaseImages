@@ -18,5 +18,5 @@ steps:
     azureSubscription: 'Visual Studio Enterprise Subscription(fc0bd536-bea7-4ed5-ad5a-4723c2ccd075)'
     scriptType: 'ps'
     scriptLocation: 'inlineScript'
-    inlineScript: 'az vm deallocate --resource-group Test --name smalltest --subscription fc0bd536-bea7-4ed5-ad5a-4723c2ccd075'
+    inlineScript: 'az vm deallocate --resource-group Ahsoka --name ahsokatester --subscription fc0bd536-bea7-4ed5-ad5a-4723c2ccd075'
   condition: always()
