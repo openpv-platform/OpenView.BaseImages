@@ -18,11 +18,11 @@ steps:
   displayName: 'Run a one-line script'
 
 # Do Yocto build and collect output artifacts
-- task: Bash@3
+- task: CmdLine@2
   inputs:
-    targetType: 'inline'
     script: |
-      # Write your commands here
-      echo 'Hello Bash Script'
-      echo 'Branch name in bash $(Build.SourceBranchName)'
-    workingDirectory: '/home/azureuser'
+      echo "Starting Yocto build for OpenView.OpenSTLinux"
+      pwd
+      cd OpenView.OpenSTLinux
+      DISTRO=hlio-rcd MACHINE=stm32mp1-hlio-rcd EULA_stm32mp1hliorcd=1 source layers/meta-st/scripts/envsetup.sh
+      bitbake -n -c populate_sdk hlio-image-rcd-base
