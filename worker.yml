@@ -12,17 +12,19 @@ resources:
     source: YoctoBuilder # The name of the pipeline referenced by this pipeline resource.
     trigger: true # Run YoctoWorker pipeline when any run of YoctoBuilder completes
 
-steps:
-- bash: echo "Ran YoctoWorker pipeline after main build pipeline"
-- script: echo Hello, world from SmallTestAgent in VM!
-  displayName: 'Run a one-line script'
-
-# Do Yocto build and collect output artifacts
-- task: CmdLine@2
-  inputs:
-    script: |
-      echo "Starting Yocto build for OpenView.OpenSTLinux"
-      pwd
-      cd OpenView.OpenSTLinux
-      DISTRO=hlio-rcd MACHINE=stm32mp1-hlio-rcd EULA_stm32mp1hliorcd=1 source layers/meta-st/scripts/envsetup.sh
-      bitbake -c populate_sdk hlio-image-rcd-base
+jobs:
+- job: Default
+  timeoutInMinutes: 0
+  pool:
+    name: AhsokaBuilder
+  steps:
+  - bash: echo "Ran YoctoWorker pipeline after main build pipeline"
+  - script: echo Hello, world from SmallTestAgent in VM!
+  - task: CmdLine@2
+    inputs:
+      script: |
+        echo "Starting Yocto build for OpenView.OpenSTLinux"
+        pwd
+        cd OpenView.OpenSTLinux
+        DISTRO=hlio-rcd MACHINE=stm32mp1-hlio-rcd EULA_stm32mp1hliorcd=1 source layers/meta-st/scripts/envsetup.sh
+        bitbake -c populate_sdk hlio-image-rcd-base
