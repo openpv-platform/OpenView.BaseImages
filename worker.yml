@@ -19,7 +19,6 @@ jobs:
     name: AhsokaBuilder
   steps:
   - bash: echo "Ran YoctoWorker pipeline after main build pipeline"
-  - script: echo Hello, world from SmallTestAgent in VM!
   - task: CmdLine@2
     inputs:
       script: |
