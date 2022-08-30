@@ -26,4 +26,5 @@ jobs:
         pwd
         cd OpenView.OpenSTLinux
         DISTRO=hlio-rcd MACHINE=stm32mp1-hlio-rcd EULA_stm32mp1hliorcd=1 source layers/meta-st/scripts/envsetup.sh
+        bitbake hlio-image-rcd-base
         bitbake -c populate_sdk hlio-image-rcd-base
