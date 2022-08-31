@@ -29,7 +29,8 @@ jobs:
           cd OpenView.OpenSTLinux
           DISTRO=hlio-rcd MACHINE=stm32mp1-hlio-rcd EULA_stm32mp1hliorcd=1 source layers/meta-st/scripts/envsetup.sh
           bitbake -c clean hlio-image-rcd-base
-          rm -rf build-hliorcd-stm32mp1-hlio-rcd/tmp-glibc
+          rm -rf tmp-glibc
+          rm -rf sstate-cache
         fi
   - task: CmdLine@2
     inputs:
