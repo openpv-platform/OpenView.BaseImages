@@ -25,6 +25,11 @@ jobs:
         if [[ "$(CLEAN)" == "True" ]]; then
           rm -rf OpenView.OpenSTLinux/build-hliorcd-stm32mp1-hlio-rcd
           git clean -ffdx
+        else
+          cd OpenView.OpenSTLinux
+          DISTRO=hlio-rcd MACHINE=stm32mp1-hlio-rcd EULA_stm32mp1hliorcd=1 source layers/meta-st/scripts/envsetup.sh
+          bitbake -c clean hlio-image-rcd-base
+          rm -rf build-hliorcd-stm32mp1-hlio-rcd/tmp-glibc
         fi
   - task: CmdLine@2
     inputs:
@@ -32,14 +37,14 @@ jobs:
         echo "Starting bitbake of hlio-image-rcd-base"
         cd OpenView.OpenSTLinux
         DISTRO=hlio-rcd MACHINE=stm32mp1-hlio-rcd EULA_stm32mp1hliorcd=1 source layers/meta-st/scripts/envsetup.sh
-        bitbake hlio-image-rcd-base 2>&1
+        bitbake hlio-image-rcd-base
   - task: CmdLine@2
     inputs:
       script: |
         echo "Starting sdk population hlio-image-rcd-base"
         cd OpenView.OpenSTLinux
         DISTRO=hlio-rcd MACHINE=stm32mp1-hlio-rcd EULA_stm32mp1hliorcd=1 source layers/meta-st/scripts/envsetup.sh
-        bitbake -c populate_sdk hlio-image-rcd-base 2>&1
+        bitbake -c populate_sdk hlio-image-rcd-base
         if [ $? -ne 0 ]; then
           exit 0
         fi
