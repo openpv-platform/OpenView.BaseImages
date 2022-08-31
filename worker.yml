@@ -23,6 +23,7 @@ jobs:
     inputs:
       script: |
         if [[ "$(CLEAN)" == "True" ]]; then
+          rm -rf OpenView.OpenSTLinux/build-hliorcd-stm32mp1-hlio-rcd
           git clean -ffdx
         fi
   - task: CmdLine@2
