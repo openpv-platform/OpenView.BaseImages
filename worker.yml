@@ -22,6 +22,12 @@ jobs:
   - task: CmdLine@2
     inputs:
       script: |
+        if [[ "$(CLEAN)" == "True" ]]; then
+          git clean -ffdx
+        fi
+  - task: CmdLine@2
+    inputs:
+      script: |
         echo "Starting bitbake of hlio-image-rcd-base"
         cd OpenView.OpenSTLinux
         DISTRO=hlio-rcd MACHINE=stm32mp1-hlio-rcd EULA_stm32mp1hliorcd=1 source layers/meta-st/scripts/envsetup.sh
