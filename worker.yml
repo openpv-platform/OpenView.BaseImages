@@ -20,6 +20,10 @@ jobs:
   steps:
   - bash: echo "Ran YoctoWorker pipeline after main build pipeline"
   - task: CmdLine@2
+    displayName: Checkout $(Build.SourceBranchName)
+    inputs:
+      script: 'git checkout $(Build.SourceBranchName)'
+  - task: CmdLine@2
     inputs:
       script: |
         if [[ "$(CLEAN)" == "True" ]]; then
