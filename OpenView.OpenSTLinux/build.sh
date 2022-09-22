@@ -5,7 +5,7 @@ current_directory=$(pwd)
 # Run versioning
 git_branch=$(git branch --show-current)
 git_date_local=$(git log -1 --pretty=%ad --date=local)
-git_date_isostrict=$(git log -1 --pretty=%ad --date=iso-strict)
+git_date_isostrict=$(git log -1 --pretty=%ad --date=iso-strict | tr -d :)
 git_hash=$(git log -1 --pretty=%H)
 git_short_hash=$(git log -1 --pretty=%h)
 
@@ -63,16 +63,19 @@ rm -f ../image.*.zip
 zip -r ../image.zip *
 cd $current_directory
 rm -rf $working_directory
-mv image.zip image.$bsp_version_info.zip
 
 # Zip the sdk
 echo
 echo Packaging the sdk:
 rm -f sdk.*.zip
 zip -j sdk.zip build-hliorcd-stm32mp1-hlio-rcd/tmp-glibc/deploy/sdk/*
-mv sdk.zip sdk.$bsp_version_info.zip
 
-#cp run_flash_image.sh $working_directory
+# Move to output for Spark Upload
+mkdir output
+mv image.zip ./output/image.$bsp_version_info.zip
+mv sdk.zip ./output/sdk.$bsp_version_info.zip
 
 # Run upload to spark
-#bash ./upload.sh
+cp OpenViewLinux.release.json ./output/.
+/datadrive/commandline/Ahsoka.CommandLine --UploadToSpark ./output sparkserviceprod.azurewebsites.net build@enovationcontrols.com c3156bfd-0e84-422b-b978-ad137168adf9 $bsp_version_info
+rm -rf output
