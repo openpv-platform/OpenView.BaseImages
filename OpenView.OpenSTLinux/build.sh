@@ -6,6 +6,7 @@ current_directory=$(pwd)
 git_branch=$(git branch --show-current)
 git_date_local=$(git log -1 --pretty=%ad --date=local)
 git_date_isostrict=$(git log -1 --pretty=%ad --date=iso-strict | tr -d :)
+git_date_isostrict=${git_date_isostrict::-5}
 git_hash=$(git log -1 --pretty=%H)
 git_short_hash=$(git log -1 --pretty=%h)
 
