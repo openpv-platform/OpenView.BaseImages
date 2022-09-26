@@ -20,12 +20,6 @@ jobs:
   steps:
   - bash: echo "Ran YoctoWorker pipeline after main build pipeline"
   - task: CmdLine@2
-    displayName: Checkout $(Build.SourceBranchName)
-    inputs:
-      script: |
-        git checkout $(Build.SourceBranchName)
-        git pull
-  - task: CmdLine@2
     inputs:
       script: |
         echo "Starting bitbake of hlio-image-rcd-base"
