@@ -3,7 +3,13 @@ current_directory=$(pwd)
 # TODO: Check running directory.  Must be OpenView.OpenSTLinux
 
 # Run versioning
+# Get branch name from git if not detached head
 git_branch=$(git branch --show-current)
+if [ -z $git_branch ]
+then
+    # Get branch name from pipeline variable if detached head
+    git_branch=$BUILD_SOURCEBRANCHNAME
+fi
 git_date_local=$(git log -1 --pretty=%ad --date=local)
 git_date_isostrict=$(git log -1 --pretty=%ad --date=iso-strict | tr -d :)
 git_date_isostrict=${git_date_isostrict::-5}
