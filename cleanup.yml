@@ -1,0 +1,22 @@
+trigger: none
+
+pool:
+  vmImage: windows-latest
+
+resources:
+  pipelines:
+  - pipeline: yoctocleanuptrigger # Name of the pipeline resource.
+    source: YoctoWorker # The name of the pipeline referenced by this pipeline resource.
+    trigger: true # Run YoctoCleanup pipeline when any run of YoctoWorker completes
+
+steps:
+- script: echo Shutting down AzureVM!
+  displayName: 'Shutting Down'
+
+- task: AzureCLI@2
+  inputs:
+    azureSubscription: 'Visual Studio Enterprise Subscription(fc0bd536-bea7-4ed5-ad5a-4723c2ccd075)'
+    scriptType: 'ps'
+    scriptLocation: 'inlineScript'
+    inlineScript: 'az vm deallocate --resource-group Ahsoka --name ahsokabuilder --subscription fc0bd536-bea7-4ed5-ad5a-4723c2ccd075'
+  condition: always()

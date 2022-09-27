@@ -1,0 +1,30 @@
+# Starter pipeline
+# Start with a minimal pipeline that you can customize to build and deploy your code.
+# Add steps that build, run tests, deploy, and more:
+# https://aka.ms/yaml
+
+trigger: none
+pool: AhsokaBuilder
+
+resources:
+  pipelines:
+  - pipeline: yoctoworkertrigger # Name of the pipeline resource.
+    source: YoctoBuilder # The name of the pipeline referenced by this pipeline resource.
+    trigger: true # Run YoctoWorker pipeline when any run of YoctoBuilder completes
+
+jobs:
+- job: Default
+  timeoutInMinutes: 0
+  pool:
+    name: AhsokaBuilder
+  steps:
+  - bash: echo "Ran YoctoWorker pipeline after main build pipeline"
+  - task: CmdLine@2
+    inputs:
+      script: |
+        echo "Starting bitbake and sdk population of hlio-image-rcd-base"
+        cd OpenView.OpenSTLinux
+        bash build.sh
+        if [ $? -ne 0 ]; then
+          exit 0
+        fi
