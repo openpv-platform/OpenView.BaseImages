@@ -10,7 +10,7 @@ resources:
   pipelines:
   - pipeline: yoctoworkertrigger # Name of the pipeline resource.
     source: YoctoBuilder # The name of the pipeline referenced by this pipeline resource.
-    trigger: none # Run YoctoWorker pipeline when any run of YoctoBuilder completes
+    trigger: true # Run YoctoWorker pipeline when any run of YoctoBuilder completes
 
 jobs:
 - job: Default
@@ -22,7 +22,7 @@ jobs:
   - task: CmdLine@2
     inputs:
       script: |
-        echo "Starting bitbake of hlio-image-rcd-base"
+        echo "Starting bitbake and sdk population of hlio-image-rcd-base"
         cd OpenView.OpenSTLinux
         bash build.sh
         if [ $? -ne 0 ]; then
