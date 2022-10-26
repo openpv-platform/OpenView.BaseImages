@@ -84,5 +84,5 @@ mv sdk.zip ./output/sdk.$bsp_version_info.zip
 
 # Run upload to spark
 cp OpenViewLinux.release.json ./output/.
-/datadrive/commandline/Ahsoka.CommandLine --UploadToSpark ./output sparkserviceprod.azurewebsites.net build@enovationcontrols.com c3156bfd-0e84-422b-b978-ad137168adf9 $bsp_version_info
+/datadrive/commandline/Ahsoka.CommandLine --UploadToSpark ./output ahsokaserviceprod.azurewebsites.net build@enovationcontrols.com c3156bfd-0e84-422b-b978-ad137168adf9 $bsp_version_info
 rm -rf output
