@@ -60,9 +60,7 @@ cp ./flashlayout_hlio-image-rcd-base/trusted/FlashLayout_emmc_stm32mp157a-right_
 cp -R ./arm-trusted-firmware/ $working_directory
 cp -R ./fip/ $working_directory
 cp ./st-image-bootfs-hlio-rcd-stm32mp1-hlio-rcd.ext4 $working_directory
-cp ./st-image-vendorfs-hlio-rcd-stm32mp1-hlio-rcd.ext4 $working_directory
 cp ./hlio-image-rcd-base-hlio-rcd-stm32mp1-hlio-rcd.ext4 $working_directory
-cp ./st-image-userfs-hlio-rcd-stm32mp1-hlio-rcd.ext4 $working_directory
 cd $working_directory
 
 # Zip the image
@@ -84,5 +82,5 @@ mv sdk.zip ./output/sdk.$bsp_version_info.zip
 
 # Run upload to spark
 cp OpenViewLinux.release.json ./output/.
-/datadrive/commandline/Ahsoka.CommandLine --UploadToSpark ./output ahsokaserviceprod.azurewebsites.net build@enovationcontrols.com c3156bfd-0e84-422b-b978-ad137168adf9 $bsp_version_info
+/datadrive/commandline/Ahsoka.CommandLine --UploadToSpark ./output sparkserviceprod.azurewebsites.net build@enovationcontrols.com c3156bfd-0e84-422b-b978-ad137168adf9 $bsp_version_info
 rm -rf output
