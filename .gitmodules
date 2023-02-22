@@ -24,8 +24,7 @@
 	url = https://github.com/STMicroelectronics/meta-st-scripts
 [submodule "OpenView.OpenSTLinux/layers/meta-st/meta-hlio-rcd"]
 	path = OpenView.OpenSTLinux/layers/meta-st/meta-hlio-rcd
-	url = git@ssh.dev.azure.com:v3/HeliosEngineering/Right%20Cost%20Display/meta-hlio-rcd
-	branch = dev
+	url = Enovation@vs-ssh.visualstudio.com:v3/Enovation/Engineering/meta-openview_s
 [submodule "OpenView.OpenSTLinux/layers/meta-webkit"]
 	path = OpenView.OpenSTLinux/layers/meta-webkit
 	url = https://github.com/Igalia/meta-webkit

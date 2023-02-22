@@ -1,7 +1,15 @@
 #!/usr/bin/bash
 
-# Yocto dependencies for Ubuntu 20.04
-sudo apt-get update -y && sudo apt-get install gawk wget git-core diffstat unzip texinfo gcc-multilib build-essential chrpath socat cpio python3 python3-pip python3-pexpect xz-utils debianutils iputils-ping python3-git python3-jinja2 libegl1-mesa libsdl1.2-dev pylint xterm -y && sudo apt-get install make xsltproc docbook-utils fop dblatex xmlto -y && sudo apt-get install libmpc-dev libgmp-dev -y && sudo apt-get install libncurses5 libncurses5-dev libncursesw5-dev libssl-dev linux-headers-generic u-boot-tools device-tree-compiler bison flex g++ libyaml-dev libmpc-dev libgmp-dev -y && sudo apt-get install coreutils bsdmainutils sed curl bc lrzsz corkscrew cvs subversion mercurial nfs-common nfs-kernel-server libarchive-zip-perl dos2unix texi2html diffstat libxml2-utils -y
+# Yocto (kirkstone) dependencies for Ubuntu 22.04
+sudo apt update -y
+sudo apt install gawk wget git diffstat unzip texinfo gcc build-essential chrpath socat cpio -y
+sudo apt install python3 python3-pip python3-pexpect xz-utils debianutils iputils-ping python3-git python3-jinja2 libegl1-mesa libsdl1.2-dev xterm python3-subunit mesa-common-dev zstd liblz4-tool -y
+sudo apt install make xsltproc docbook-utils fop dblatex xmlto -y
+sudo apt install libmpc-dev libgmp-dev -y
+sudo apt install build-essential libncurses-dev libyaml-dev libssl-dev -y
+sudo apt install python-is-python3 -y
+sudo apt install coreutils bsdmainutils sed curl bc lrzsz corkscrew cvs subversion mercurial nfs-common nfs-kernel-server libarchive-zip-perl dos2unix texi2html diffstat libxml2-utils -y
+sudo apt install gcc-multilib lz4 pylint -y
 
 current_directory=$(pwd)
 # TODO: Check running directory.  Must be OpenView.OpenSTLinux
@@ -65,6 +73,7 @@ cp -R ./arm-trusted-firmware/ $working_directory
 cp -R ./fip/ $working_directory
 cp ./st-image-bootfs-hlio-rcd-stm32mp1-hlio-rcd.ext4 $working_directory
 cp ./hlio-image-rcd-base-hlio-rcd-stm32mp1-hlio-rcd.ext4 $working_directory
+cp ./hlio-image-rcd-empty-hlio-rcd-stm32mp1-hlio-rcd.ext4 $working_directory
 cp $current_directory/flash.sh $working_directory
 cd $working_directory
 
@@ -78,6 +87,7 @@ rm -rf $working_directory
 echo
 echo Packaging the sdk:
 rm -f sdk.*.zip
+cp InstallQtToolchain.sh build-hliorcd-stm32mp1-hlio-rcd/tmp-glibc/deploy/sdk/.
 zip -j sdk.zip build-hliorcd-stm32mp1-hlio-rcd/tmp-glibc/deploy/sdk/*
 
 # Move to output

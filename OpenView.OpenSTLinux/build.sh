@@ -61,6 +61,8 @@ cp -R ./arm-trusted-firmware/ $working_directory
 cp -R ./fip/ $working_directory
 cp ./st-image-bootfs-hlio-rcd-stm32mp1-hlio-rcd.ext4 $working_directory
 cp ./hlio-image-rcd-base-hlio-rcd-stm32mp1-hlio-rcd.ext4 $working_directory
+cp ./hlio-image-rcd-empty-hlio-rcd-stm32mp1-hlio-rcd.ext4 $working_directory
+cp $current_directory/flash.sh $working_directory
 cd $working_directory
 
 # Zip the image
@@ -73,6 +75,7 @@ rm -rf $working_directory
 echo
 echo Packaging the sdk:
 rm -f sdk.*.zip
+cp InstallQtToolchain.sh build-hliorcd-stm32mp1-hlio-rcd/tmp-glibc/deploy/sdk/.
 zip -j sdk.zip build-hliorcd-stm32mp1-hlio-rcd/tmp-glibc/deploy/sdk/*
 
 # Move to output for Spark Upload
