@@ -15,15 +15,15 @@ steps:
 # Start VM to do work
 - task: AzureCLI@2
   inputs:
-    azureSubscription: 'Visual Studio Enterprise Subscription(fc0bd536-bea7-4ed5-ad5a-4723c2ccd075)'
+    azureSubscription: 'OpenPV Build Servers'
     scriptType: 'ps'
     scriptLocation: 'inlineScript'
-    inlineScript: 'az vm start --resource-group Ahsoka --name ahsokabuilder --subscription fc0bd536-bea7-4ed5-ad5a-4723c2ccd075'
+    inlineScript: 'az vm start --resource-group BuildServers --name yavin --subscription 0406bc4f-a7d9-48a0-b265-e79413484543'
 
 # Start agent in VM to run worker pipeline
 - task: AzureCLI@2
   inputs:
-    azureSubscription: 'Visual Studio Enterprise Subscription(fc0bd536-bea7-4ed5-ad5a-4723c2ccd075)'
+    azureSubscription: 'OpenPV Build Servers'
     scriptType: 'ps'
     scriptLocation: 'inlineScript'
-    inlineScript: 'az vm run-command invoke -g Ahsoka -n ahsokabuilder --command-id RunShellScript --scripts "sudo mkdir /mnt/agent_work && sudo chown azureuser /mnt/agent_work"'
+    inlineScript: 'az vm run-command invoke --resource-group BuildServers --name yavin --subscription 0406bc4f-a7d9-48a0-b265-e79413484543 --command-id RunShellScript --scripts "sudo mount -t tmpfs -o rw,size=128G tmpfs /home/azureuser/ramdisk && sudo chown -R azureuser:azureuser /home/azureuser/ramdisk"'

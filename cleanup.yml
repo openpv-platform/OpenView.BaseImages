@@ -15,8 +15,8 @@ steps:
 
 - task: AzureCLI@2
   inputs:
-    azureSubscription: 'Visual Studio Enterprise Subscription(fc0bd536-bea7-4ed5-ad5a-4723c2ccd075)'
+    azureSubscription: 'OpenPV Build Servers'
     scriptType: 'ps'
     scriptLocation: 'inlineScript'
-    inlineScript: 'az vm deallocate --resource-group Ahsoka --name ahsokabuilder --subscription fc0bd536-bea7-4ed5-ad5a-4723c2ccd075'
+    inlineScript: 'az vm deallocate --resource-group BuildServers --name yavin --subscription 0406bc4f-a7d9-48a0-b265-e79413484543'
   condition: always()
