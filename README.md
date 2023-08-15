@@ -22,7 +22,11 @@ This image relies on the OpenEmbedded/Yocto build system that is provided throug
     ```
     The Yocto build consumes a large amount of disk space as well. The default location for WSL disk images is your primary hard drive. If you want to move this to a secondary hard drive, you can [follow these instructions](https://stackoverflow.com/a/51767786).
 
-### 1.2 Sub-modules
+### 1.2 Git Configuration
+Set global git config info or some recipes will fail to fetch:
+- `git config --global user.email "you@example.com"`
+- `git config --global user.name "Your Name"`
+
 We use git sub-modules for the various layers included in the Yocto build. Therefore it is necessary to ensure the sub-modules are populated:
 - `git submodule update --init --recursive`
 
