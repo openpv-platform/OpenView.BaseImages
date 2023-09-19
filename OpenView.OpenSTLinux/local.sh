@@ -8,8 +8,8 @@ sudo apt install make xsltproc docbook-utils fop dblatex xmlto -y
 sudo apt install libmpc-dev libgmp-dev -y
 sudo apt install build-essential libncurses-dev libyaml-dev libssl-dev -y
 sudo apt install python-is-python3 -y
-sudo apt install coreutils bsdmainutils sed curl bc lrzsz corkscrew cvs subversion mercurial nfs-common nfs-kernel-server libarchive-zip-perl dos2unix texi2html diffstat libxml2-utils -y
-sudo apt install gcc-multilib lz4 pylint -y
+sudo apt install coreutils bsdmainutils sed curl bc lrzsz corkscrew cvs subversion mercurial nfs-common nfs-kernel-server libarchive-zip-perl dos2unix texi2html diffstat libxml2-utils tofrodos -y
+sudo apt install gcc-multilib lz4 pylint lzop -y
 
 current_directory=$(pwd)
 # TODO: Check running directory.  Must be OpenView.OpenSTLinux
