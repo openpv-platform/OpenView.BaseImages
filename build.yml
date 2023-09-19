@@ -26,4 +26,4 @@ steps:
     azureSubscription: 'OpenPV Build Servers'
     scriptType: 'ps'
     scriptLocation: 'inlineScript'
-    inlineScript: 'az vm run-command invoke --resource-group BuildServers --name yavin --subscription 0406bc4f-a7d9-48a0-b265-e79413484543 --command-id RunShellScript --scripts "sudo mount -t tmpfs -o rw,size=128G tmpfs /home/azureuser/ramdisk && sudo chown -R azureuser:azureuser /home/azureuser/ramdisk"'
+    inlineScript: 'az vm run-command invoke --resource-group BuildServers --name yavin --subscription 0406bc4f-a7d9-48a0-b265-e79413484543 --command-id RunShellScript --scripts "sudo mount -t tmpfs -o rw,size=256G tmpfs /home/azureuser/ramdisk && sudo chown -R azureuser:azureuser /home/azureuser/ramdisk"'
