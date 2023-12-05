@@ -2,6 +2,8 @@
 current_directory=$(pwd)
 # TODO: Check running directory.  Must be OpenView.OpenSTLinux
 
+major_version="2"
+
 # Run versioning
 # Get branch name from git if not detached head
 git_branch=$(git branch --show-current)
@@ -22,7 +24,7 @@ echo git_hash = $git_hash
 echo git_short_hash = $git_short_hash
 
 bsp_version_path="layers/meta-st/meta-hlio-rcd/recipes-hlio/bsp-info/files/bsp-version"
-bsp_version_info=$git_date_isostrict.$git_branch.$git_short_hash
+bsp_version_info=$major_version.$git_date_isostrict.$git_branch.$git_short_hash
 echo $bsp_version_info > $bsp_version_path
 echo
 cat $bsp_version_path
