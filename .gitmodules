@@ -1,12 +1,12 @@
 [submodule "OpenView.OpenSTLinux/layers/openembedded-core"]
 	path = OpenView.OpenSTLinux/layers/openembedded-core
-	url = http://git.openembedded.org/openembedded-core
+	url = https://git.openembedded.org/openembedded-core
 [submodule "OpenView.OpenSTLinux/layers/bitbake"]
 	path = OpenView.OpenSTLinux/layers/bitbake
-	url = http://git.openembedded.org/bitbake
+	url = https://git.openembedded.org/bitbake
 [submodule "OpenView.OpenSTLinux/layers/meta-openembedded"]
 	path = OpenView.OpenSTLinux/layers/meta-openembedded
-	url = http://git.openembedded.org/meta-openembedded
+	url = https://git.openembedded.org/meta-openembedded
 [submodule "OpenView.OpenSTLinux/layers/meta-qt5"]
 	path = OpenView.OpenSTLinux/layers/meta-qt5
 	url = https://github.com/meta-qt5/meta-qt5

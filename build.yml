@@ -5,25 +5,65 @@
 
 trigger: none
 
-pool:
-  vmImage: windows-latest
+jobs:
 
-steps:
-- script: echo Starting Ahsoka.BaseImages Yocto Build
-  displayName: 'Ahsoka.BaseImages Build'
+- job: StartVM
+  pool:
+    vmImage: windows-latest
 
-# Start VM to do work
-- task: AzureCLI@2
-  inputs:
-    azureSubscription: 'OpenPV Build Servers'
-    scriptType: 'ps'
-    scriptLocation: 'inlineScript'
-    inlineScript: 'az vm start --resource-group BuildServers --name yavin --subscription 0406bc4f-a7d9-48a0-b265-e79413484543'
+  steps:
+  - script: echo Starting Ahsoka.BaseImages Yocto Build
+    displayName: 'Ahsoka.BaseImages Build'
 
-# Start agent in VM to run worker pipeline
-- task: AzureCLI@2
-  inputs:
-    azureSubscription: 'OpenPV Build Servers'
-    scriptType: 'ps'
-    scriptLocation: 'inlineScript'
-    inlineScript: 'az vm run-command invoke --resource-group BuildServers --name yavin --subscription 0406bc4f-a7d9-48a0-b265-e79413484543 --command-id RunShellScript --scripts "sudo mount -t tmpfs -o rw,size=256G tmpfs /home/azureuser/ramdisk && sudo chown -R azureuser:azureuser /home/azureuser/ramdisk"'
+  # Start VM to do work
+  - task: AzureCLI@2
+    inputs:
+      azureSubscription: 'OpenPV Build Servers'
+      scriptType: 'ps'
+      scriptLocation: 'inlineScript'
+      inlineScript: 'az vm start --resource-group BuildServers --name yavin --subscription 0406bc4f-a7d9-48a0-b265-e79413484543'
+
+  # Start agent in VM to run worker pipeline
+  - task: AzureCLI@2
+    inputs:
+      azureSubscription: 'OpenPV Build Servers'
+      scriptType: 'ps'
+      scriptLocation: 'inlineScript'
+      inlineScript: 'az vm run-command invoke --resource-group BuildServers --name yavin --subscription 0406bc4f-a7d9-48a0-b265-e79413484543 --command-id RunShellScript --scripts "sudo mount -t tmpfs -o rw,size=256G tmpfs /home/azureuser/ramdisk && sudo chown -R azureuser:azureuser /home/azureuser/ramdisk"'
+
+- job: Builder
+  dependsOn:
+  - StartVM
+  timeoutInMinutes: 0
+  pool:
+    name: AhsokaBuilder
+  steps:
+  - bash: echo "Ran YoctoWorker pipeline after main build pipeline"
+  - task: CmdLine@2
+    inputs:
+      script: |
+        git submodule init
+        git submodule update
+        echo "Starting bitbake and sdk population of hlio-image-rcd-base"
+        cd OpenView.OpenSTLinux
+        bash build.sh
+        if [ $? -ne 0 ]; then
+          exit 0
+        fi
+
+- job: StopVM
+  pool:
+    vmImage: windows-latest
+  dependsOn:
+  - Builder
+  steps:
+  - script: echo Shutting down AzureVM!
+    displayName: 'Shutting Down'
+
+  - task: AzureCLI@2
+    inputs:
+      azureSubscription: 'OpenPV Build Servers'
+      scriptType: 'ps'
+      scriptLocation: 'inlineScript'
+      inlineScript: 'az vm deallocate --resource-group BuildServers --name yavin --subscription 0406bc4f-a7d9-48a0-b265-e79413484543'
+    condition: always()

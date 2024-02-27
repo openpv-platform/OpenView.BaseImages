@@ -1,3 +1,6 @@
 OpenView.OpenSTLinux/build-hliorcd-stm32mp1-hlio-rcd/
+OpenView.OpenSTLinux/build-hliorcdota-stm32mp1-hlio-rcd-ota/
+OpenView.OpenSTLinux/output/
+OpenView.OpenSTLinux/ota/
 OpenView.OpenSTLinux/image.*.zip
 OpenView.OpenSTLinux/sdk.*.zip
