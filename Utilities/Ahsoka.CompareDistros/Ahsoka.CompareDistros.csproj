@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<PackAsTool>true</PackAsTool>
+		<ToolCommandName>Ahsoka.CompareDistros</ToolCommandName>
+		<Copyright>Copyright © $([System.DateTime]::UtcNow.Year) Enovation Controls ($([System.DateTime]::UtcNow.ToString("s")))</Copyright>
+		<TargetFramework>net8.0</TargetFramework>
+		<NoWarn>CA2101;NU5100;AD0001;CA1822;SYSLIB1054;IDE0057;CA1822;IDE0060;CS1587;CS1570</NoWarn>
+		<PackageOutputPath>../../LocalNugetFeed</PackageOutputPath>
+		<NoDefaultExcludes>true</NoDefaultExcludes>
+		<AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+		<ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+		<DebugType>portable</DebugType>
+		<DebugSymbols>true</DebugSymbols>
+		<InvariantGlobalization>true</InvariantGlobalization>
+		<Platforms>AnyCPU;x64</Platforms>
+	</PropertyGroup>
+
+
+
+	<ItemGroup>
+		<PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+		<PackageReference Include="protobuf-net" Version="3.2.30" />
+		<PackageReference Include="protobuf-net.BuildTools" Version="3.2.33">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+	</ItemGroup>
+
+	<ItemGroup>
+		<AdditionalFiles Include="*.proto" />
+	</ItemGroup>
+
+	
+
+	<ItemGroup>
+	  <ProjectReference Include="..\ThirdPartyDiscUtils\Library\DiscUtils.Ext\DiscUtils.Ext.csproj" />
+	</ItemGroup>
+</Project>
