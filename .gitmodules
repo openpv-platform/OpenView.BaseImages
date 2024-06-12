@@ -30,4 +30,4 @@
 	url = https://github.com/Igalia/meta-webkit
 [submodule "Utilities/ThirdPartyDiscUtils"]
 	path = Utilities/ThirdPartyDiscUtils
-	url = https://enovation.visualstudio.com/Engineering/_git/Forks.DiscUtils
+	url = Enovation@vs-ssh.visualstudio.com:v3/Enovation/Engineering/Forks.DiscUtils
