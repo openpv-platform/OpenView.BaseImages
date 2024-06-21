@@ -24,7 +24,7 @@ sudo apt install u-boot-tools -y
 current_directory=$(pwd)
 # TODO: Check running directory.  Must be OpenView.OpenSTLinux
 
-major_version="2"
+major_version="3"
 
 # Run versioning
 # Get branch name from git if not detached head
