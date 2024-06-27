@@ -24,10 +24,10 @@
 	url = https://github.com/STMicroelectronics/meta-st-scripts
 [submodule "OpenView.OpenSTLinux/layers/meta-st/meta-hlio-rcd"]
 	path = OpenView.OpenSTLinux/layers/meta-st/meta-hlio-rcd
-	url = Enovation@vs-ssh.visualstudio.com:v3/Enovation/Engineering/meta-openview_s
+	url = Enovation@vs-ssh.visualstudio.com:v3/Enovation/OpenView/meta-openview_s
 [submodule "OpenView.OpenSTLinux/layers/meta-webkit"]
 	path = OpenView.OpenSTLinux/layers/meta-webkit
 	url = https://github.com/Igalia/meta-webkit
 [submodule "Utilities/ThirdPartyDiscUtils"]
 	path = Utilities/ThirdPartyDiscUtils
-	url = Enovation@vs-ssh.visualstudio.com:v3/Enovation/Engineering/Forks.DiscUtils
+	url = Enovation@vs-ssh.visualstudio.com:v3/Enovation/OpenView/Forks.DiscUtils
