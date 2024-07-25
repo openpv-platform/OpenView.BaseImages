@@ -4,3 +4,6 @@ OpenView.OpenSTLinux/output/
 OpenView.OpenSTLinux/ota/
 OpenView.OpenSTLinux/image.*.zip
 OpenView.OpenSTLinux/sdk.*.zip
+OpenViewPro.Arago/yocto/
+OpenViewPro.Arago/hlio-image-openviewpro-base/
+OpenViewPro.Arago/hlio-image.*.zip

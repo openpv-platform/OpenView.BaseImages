@@ -31,3 +31,6 @@
 [submodule "Utilities/ThirdPartyDiscUtils"]
 	path = Utilities/ThirdPartyDiscUtils
 	url = Enovation@vs-ssh.visualstudio.com:v3/Enovation/OpenView/Forks.DiscUtils
+[submodule "OpenViewPro.Arago/meta-openviewpro"]
+	path = OpenViewPro.Arago/meta-openviewpro
+	url = Enovation@vs-ssh.visualstudio.com:v3/Enovation/OpenView/meta-openview_p
