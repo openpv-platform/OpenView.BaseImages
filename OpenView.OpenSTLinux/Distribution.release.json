@@ -18,12 +18,6 @@
         "DownloadToken": null,
         "SizeInBytes": 0,
         "Hash": null
-      },
-      {
-        "Path": "sdk.*.zip",
-        "DownloadToken": null,
-        "SizeInBytes": 0,
-        "Hash": null
       }
     ],
     "Dependencies": null

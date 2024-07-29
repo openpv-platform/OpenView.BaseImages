@@ -1,9 +1,9 @@
 #!/usr/bin/bash
 
-build_type=""
-if [ "$1" = "local" ]; then
-    build_type="local"
-fi
+bsp_version_info=$1
+build_docker=$2
+
+echo  Building Image=${bsp_version_info} UpdateDocker=${build_docker}
 
 # Reset $1 for bitbake compatibility
 shift $#
@@ -24,56 +24,16 @@ sudo apt install u-boot-tools -y
 current_directory=$(pwd)
 # TODO: Check running directory.  Must be OpenView.OpenSTLinux
 
-major_version="3"
-
-# Run versioning
-# Get branch name from git if not detached head
-git_branch=$(git branch --show-current)
-if [ -z $git_branch ]
-then
-    # Get branch name from pipeline variable if detached head
-    if [ "$build_type" = "local" ]; then
-        git_branch="branch-unknown"
-    else
-        git_branch=$BUILD_SOURCEBRANCHNAME
-    fi
-fi
-git_date_local=$(git log -1 --pretty=%ad --date=local)
-git_date_isostrict=$(git log -1 --pretty=%ad --date=iso-strict | tr -d :)
-git_date_isostrict=${git_date_isostrict::-5}
-git_hash=$(git log -1 --pretty=%H)
-git_short_hash=$(git log -1 --pretty=%h)
-
-echo git_branch = $git_branch
-echo git_date = $git_date_isostrict
-echo git_hash = $git_hash
-echo git_short_hash = $git_short_hash
-
-bsp_version_path="layers/meta-st/meta-hlio-rcd/recipes-hlio/bsp-info/files/bsp-version"
-bsp_version_info=$major_version.$git_date_isostrict.$git_branch.$git_short_hash
-echo $bsp_version_info > $bsp_version_path
-echo
-cat $bsp_version_path
-echo
-
-bsp_description_path="layers/meta-st/meta-hlio-rcd/recipes-hlio/bsp-info/files/bsp-description"
-
-echo "OpenPV Linux" > $bsp_description_path
-echo "Branch: "$git_branch >> $bsp_description_path
-echo "Date: "$git_date_local >> $bsp_description_path
-echo "Hash: "$git_hash >> $bsp_description_path
-echo "Submodules:" >> $bsp_description_path
-git submodule status >> $bsp_description_path
-
-cat $bsp_description_path
-echo
-
 # Run bitbake and populate sdk
 # Note: envsetup.sh moves into "build" directory, must move back on completion
 DISTRO=hlio-rcd MACHINE=stm32mp1-hlio-rcd EULA_stm32mp1hliorcd=1 source layers/meta-st/scripts/envsetup.sh
 echo 'CONNECTIVITY_CHECK_URIS = "https://www.google.com/"' > conf/sanity.conf
 bitbake hlio-image-rcd-base
-bitbake -c populate_sdk hlio-image-rcd-base
+
+if [ "$build_docker" == "yes" ]; then
+	bitbake -c populate_sdk hlio-image-rcd-base
+fi
+
 cd $current_directory
 
 # Run bitbake and build the ota image
@@ -105,12 +65,14 @@ zip -r ../image.zip *
 cd $current_directory
 rm -rf $working_directory
 
-# Zip the sdk
-echo
-echo Packaging the sdk:
-rm -f sdk.*.zip
-cp InstallQtToolchain.sh build-hliorcd-stm32mp1-hlio-rcd/tmp-glibc/deploy/sdk/.
-zip -j sdk.zip build-hliorcd-stm32mp1-hlio-rcd/tmp-glibc/deploy/sdk/*
+if [ "$build_docker" == "yes" ]; then
+	# Zip the sdk
+	echo
+	echo Packaging the sdk:
+	rm -f sdk.*.zip
+	cp InstallQtToolchain.sh build-hliorcd-stm32mp1-hlio-rcd/tmp-glibc/deploy/sdk/.
+	zip -j sdk.zip build-hliorcd-stm32mp1-hlio-rcd/tmp-glibc/deploy/sdk/*
+fi
 
 # Collect the ota image
 echo Packaging the ota image:
@@ -128,17 +90,10 @@ cd $current_directory
 rm -rf $working_directory
 
 # Move to output
-rm -rf output
-mkdir output
-mv image.zip ./output/image.$bsp_version_info.zip
-mv sdk.zip ./output/sdk.$bsp_version_info.zip
-mv ota.zip ./output/ota.$bsp_version_info.zip
+rm -rf BuildOutputs
+mkdir BuildOutputs
+mv image.zip BuildOutputs/image.$bsp_version_info.zip
+mv ota.zip BuildOutputs/ota.$bsp_version_info.zip
+cp Distribution.release.json BuildOutputs/Distribution.release.json
+cp DistributionUpgrade.release.json BuildOutputs/DistributionUpgrade.release.json
 
-echo Build Type: $build_type
-if [ "$build_type" != "local" ]; then
-    # Run upload to spark
-    cp *.release.json ./output/.
-    echo Uploading release $bsp_version_info to Spark
-    /home/azureuser/Ahsoka.CommandLine --UploadToSpark ./output sparkserviceprod.azurewebsites.net build@enovationcontrols.com c3156bfd-0e84-422b-b978-ad137168adf9 $bsp_version_info
-    rm -rf output
-fi

@@ -1,5 +1,13 @@
 #!/bin/bash
 
+bsp_version_info=$1
+build_docker=$2
+
+echo  Building Image=${bsp_version_info} UpdateDocker=${build_docker}
+
+# Reset $1 for bitbake compatibility
+shift $#
+
 WORKDIR=$(pwd)
 
 YOCTO_DIR="${WORKDIR}/yocto"
@@ -8,7 +16,7 @@ YOCTO_DIR="${WORKDIR}/yocto"
 # Always keep dependencies up to date
 sudo apt update -y
 sudo apt install gawk wget git diffstat unzip texinfo gcc build-essential chrpath socat cpio -y
-sudo apt install python3 python3-pip python3-pexpect xz-utils debianutils iputils-ping python3-git python3-jinja2 libegl1-mesa libsdl1.2-dev xterm python3-subunit mesa-common-dev zstd liblz4-tool -y
+sudo apt install python3 python3-pip python3-pexpect xz-utils debianutils iputils-ping python3-git python3-jinja2 libegl1-mesa libsdl1.2-dev xterm python3-subunit mesa-common-dev zstd liblz4-tool -y 
 sudo apt install make xsltproc docbook-utils fop dblatex xmlto -y
 sudo apt install libmpc-dev libgmp-dev -y
 sudo apt install build-essential libncurses-dev libyaml-dev libssl-dev -y
@@ -38,8 +46,8 @@ IMAGE="hlio-image-openviewpro-base"
 export MACHINE=j722s-evm
 
 # Limit threads and cores to prevent using the harddrive swap space
-echo 'BB_NUMBER_THREADS = "4"' >> conf/local.conf
-echo 'PARALLEL_MAKE = "-j 4"' >> conf/local.conf
+#echo 'BB_NUMBER_THREADS = "4"' >> conf/local.conf
+#echo 'PARALLEL_MAKE = "-j 4"' >> conf/local.conf
 
 # Generate the ext4 file for USB DFU flashing
 echo 'IMAGE_FSTYPES:append = " ext4"' >> conf/local.conf
@@ -54,32 +62,48 @@ echo 'IMAGE_FSTYPES:append = " ext4"' >> conf/local.conf
 #echo "PREFERRED_RPROVIDER_wireless-regdb-static = \"60-radio-firmware-usb-usb\"" >> conf/local.conf
 
 bitbake ${IMAGE}
-bitbake -c populate_sdk ${IMAGE}
 
-if [ "$1" != "skip_image" ]; then
-    echo "Moving build output files to ${WORKDIR}/${IMAGE}"
-    rm -r ${WORKDIR}/${IMAGE}
-    mkdir ${WORKDIR}/${IMAGE}
+if [ "$build_docker" = "yes" ]; then
+	bitbake -c populate_sdk ${IMAGE}
+fi
 
-    cp ${WORKDIR}/dfu-files/flash.ps1                                          ${WORKDIR}/${IMAGE}/.
-    cp ${WORKDIR}/dfu-files/flash.sh                                           ${WORKDIR}/${IMAGE}/.
-    cp ${WORKDIR}/dfu-files/dfu-tiboot3-j722s-hs-fs-evm-r5.bin                 ${WORKDIR}/${IMAGE}/.
-    cp ${WORKDIR}/dfu-files/dfu-tispl.bin                                      ${WORKDIR}/${IMAGE}/.
-    cp ${WORKDIR}/dfu-files/dfu-u-boot.img                                     ${WORKDIR}/${IMAGE}/.
-    cp ${WORKDIR}/dfu-files/boot_settings_dfu.jpg                              ${WORKDIR}/${IMAGE}/.
-    cp ${WORKDIR}/dfu-files/boot_settings_xspi.jpg                             ${WORKDIR}/${IMAGE}/.
+echo "Moving build output files to ${WORKDIR}/${IMAGE}"
+rm -r ${WORKDIR}/${IMAGE}
+mkdir ${WORKDIR}/${IMAGE}
 
-    cp ${YOCTO_DIR}/build/deploy-ti/images/${MACHINE}/tiboot3.bin              ${WORKDIR}/${IMAGE}/.
-    cp ${YOCTO_DIR}/build/deploy-ti/images/${MACHINE}/tispl.bin                ${WORKDIR}/${IMAGE}/.
-    cp ${YOCTO_DIR}/build/deploy-ti/images/${MACHINE}/u-boot.img               ${WORKDIR}/${IMAGE}/.
-    cp ${YOCTO_DIR}/build/deploy-ti/images/${MACHINE}/${IMAGE}-${MACHINE}.ext4 ${WORKDIR}/${IMAGE}/.
+cp ${WORKDIR}/dfu-files/flash.ps1                                          ${WORKDIR}/${IMAGE}/.
+cp ${WORKDIR}/dfu-files/flash.sh                                           ${WORKDIR}/${IMAGE}/.
+cp ${WORKDIR}/dfu-files/dfu-tiboot3-j722s-hs-fs-evm-r5.bin                 ${WORKDIR}/${IMAGE}/.
+cp ${WORKDIR}/dfu-files/dfu-tispl.bin                                      ${WORKDIR}/${IMAGE}/.
+cp ${WORKDIR}/dfu-files/dfu-u-boot.img                                     ${WORKDIR}/${IMAGE}/.
+cp ${WORKDIR}/dfu-files/boot_settings_dfu.jpg                              ${WORKDIR}/${IMAGE}/.
+cp ${WORKDIR}/dfu-files/boot_settings_xspi.jpg                             ${WORKDIR}/${IMAGE}/.
 
-    cp ${YOCTO_DIR}/build/deploy-ti/sdk/arago-2023.10-toolchain-2023.10.sh     ${WORKDIR}/${IMAGE}/.
+cp ${YOCTO_DIR}/build/deploy-ti/images/${MACHINE}/tiboot3.bin              ${WORKDIR}/${IMAGE}/.
+cp ${YOCTO_DIR}/build/deploy-ti/images/${MACHINE}/tispl.bin                ${WORKDIR}/${IMAGE}/.
+cp ${YOCTO_DIR}/build/deploy-ti/images/${MACHINE}/u-boot.img               ${WORKDIR}/${IMAGE}/.
+cp ${YOCTO_DIR}/build/deploy-ti/images/${MACHINE}/${IMAGE}-${MACHINE}.ext4 ${WORKDIR}/${IMAGE}/.
 
-    echo "Pakaging files to ${WORKDIR}/${IMAGE}.zip"
-    rm ${WORKDIR}/${IMAGE}.zip
-    cur_dir=$(pwd)
-    cd ${WORKDIR}/${IMAGE}
-    zip -r ${WORKDIR}/${IMAGE}.zip ./*
+echo "Packaging files to ${WORKDIR}/image.${bsp_version_info}.zip"
+rm ${WORKDIR}/image.${bsp_version_info}.zip
+cur_dir=$(pwd)
+cd ${WORKDIR}/${IMAGE}
+zip -r ${WORKDIR}/image.${bsp_version_info}.zip ./*
+
+rm -rf ${WORKDIR}/BuildOutputs
+mkdir ${WORKDIR}/BuildOutputs
+mv ${WORKDIR}/image.${bsp_version_info}.zip ${WORKDIR}/BuildOutputs/image.${bsp_version_info}.zip
+
+echo "Copy Spark Manifest to Output"
+cp ${WORKDIR}/Distribution.release.json ${WORKDIR}/BuildOutputs/Distribution.release.json
+
+if [ "$build_docker" = "yes" ]; then
+
+	echo "Packaging files to ${WORKDIR}/sdk.${bsp_version_info}.zip to OutputDirectory"
+    zip -r ${WORKDIR}/sdk.${bsp_version_info}.zip ${YOCTO_DIR}/build/deploy-ti/sdk/arago-2023.10-toolchain-2023.10.sh
+	mv ${WORKDIR}/sdk.${bsp_version_info}.zip ${WORKDIR}/BuildOutputs/sdk.${bsp_version_info}.zip
+
+	
     cd ${cur_dir}
+	
 fi

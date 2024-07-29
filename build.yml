@@ -5,6 +5,62 @@
 
 trigger: none
 
+parameters:
+  - name: BSP
+    displayName: BSP To Build
+    type: string
+    default: openview
+    values:
+    - openview
+    - openviewpro
+  
+  - name: BuildDocker
+    displayName: Build Docker
+    type: string
+    default: no
+    values:
+    - yes
+    - no
+
+variables:
+  
+  - name: MajorVersion
+    value: 3
+
+  - name: BuildTitle
+    value: ${{ parameters.BSP }}
+  
+  - name: CreateDocker
+    value: ${{ parameters.BuildDocker }}
+
+  # Pick BSP Name
+  - name: BspBuildName
+    ${{ if eq( parameters.BSP, 'OpenView') }}: 
+      value: 'OpenView.OpenSTLinux'
+    ${{ if eq( parameters.BSP, 'OpenViewPro') }}: 
+      value: 'OpenViewPro.Arago'
+
+   # Pick Description File
+  - name: DescriptionPath
+    ${{ if eq( parameters.BSP, 'OpenView') }}: 
+      value: 'layers/meta-st/meta-hlio-rcd/recipes-hlio/bsp-info/files/bsp-description'
+    ${{ if eq( parameters.BSP, 'OpenViewPro') }}: 
+      value: 'meta-openviewpro/recipes-hlio/bsp-info/files/bsp-description'
+ 
+  # Linux CodeName
+  - name: CodeName
+    ${{ if eq( parameters.BSP, 'OpenView') }}: 
+      value: 'kirkstone'
+    ${{ if eq( parameters.BSP, 'OpenViewPro') }}: 
+      value: 'kirkstone'
+
+   # Pick Resource Group for Service
+  - name: VersionPath
+    ${{ if eq( parameters.BSP, 'OpenView') }}: 
+      value: 'layers/meta-st/meta-hlio-rcd/recipes-hlio/bsp-info/files/bsp-version'
+    ${{ if eq( parameters.BSP, 'OpenViewPro') }}: 
+      value: 'meta-openviewpro/recipes-hlio/bsp-info/files/bsp-version'
+      
 jobs:
 
 - job: StartVM
@@ -37,21 +93,57 @@ jobs:
   timeoutInMinutes: 0
   pool:
     name: AhsokaBuilder
+  
+  variables:
+    - name: BspBuildFolder
+      value: $(BspBuildName) 
+      
   steps:
   - bash: echo "Ran YoctoWorker pipeline after main build pipeline"
+    displayName: 'Main PipelineBuild Starting'
+  
+  - task: UseDotNet@2
+    displayName: Load DotNet 8
+    inputs:
+      version: '8.x'
+        
   - task: CmdLine@2
+    displayName: 'Generate Version Number'
     inputs:
       script: |
         git submodule init
         git submodule update
+        cd $(BspBuildFolder)
+        bash ../Utilities/build_versions.sh $(MajorVersion) $(VersionPath) $(DescriptionPath) $(BuildTitle).$(CodeName)
+
+  - task: CmdLine@2
+    displayName: 'Execute Bitbake Script'
+    inputs:
+      script: |
         echo "Starting bitbake and sdk population of hlio-image-rcd-base"
-        cd OpenView.OpenSTLinux
-        bash build.sh
+        echo Version is '$(BSP_VERSION)'
+        cd $(BspBuildFolder)
+        echo '$(BspBuildFolder)'
+        bash build.sh $(BSP_VERSION) $(CreateDocker)
         if [ $? -ne 0 ]; then
           exit 0
         fi
 
+  - task: DotNetCoreCLI@2
+    displayName: Install EnovationCloud Command Line Tools
+    inputs:
+      command: 'custom'
+      custom: 'tool'
+      arguments: 'update --global  EnovationCloud.CommandLine'
+
+  - task: CmdLine@2
+    displayName: 'Push Packages to Spark'
+    inputs:
+      script: |
+        EnovationCloud.CommandLine --UploadToSpark $(Build.SourcesDirectory)/$(BspBuildFolder)/BuildOutputs sparkserviceprod.azurewebsites.net  $(SparkLogin) $(SparkPassword) $(Build.BuildNumber)
+
 - job: StopVM
+  condition: true
   pool:
     vmImage: windows-latest
   dependsOn:
