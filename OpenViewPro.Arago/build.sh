@@ -99,11 +99,21 @@ cp ${WORKDIR}/Distribution.release.json ${WORKDIR}/BuildOutputs/Distribution.rel
 
 if [ "$build_docker" = "yes" ]; then
 
-	echo "Packaging files to ${WORKDIR}/sdk.${bsp_version_info}.zip to OutputDirectory"
-    zip -r ${WORKDIR}/sdk.${bsp_version_info}.zip ${YOCTO_DIR}/build/deploy-ti/sdk/arago-2023.10-toolchain-2023.10.sh
-	mv ${WORKDIR}/sdk.${bsp_version_info}.zip ${WORKDIR}/BuildOutputs/sdk.${bsp_version_info}.zip
+	echo "Moving SDK files to Docker Build Directory"
+ 	mv  ${YOCTO_DIR}/build/deploy-ti/sdk/arago-2023.10-toolchain-2023.10.sh ${WORKDIR}/../Utilities/OpenView_SDK/toolchain.sh
 
+	DOCKER_NAME=openpv/openviewpro_sdk_3_0}:${bsp_version_info}
+	DOCKER_QT_NAME=openpv/openviewpro_qt_creator_3_0}:${bsp_version_info}
 	
-    cd ${cur_dir}
+	echo Building ${DOCKER_NAME}
+	cd ${WORKDIR}/../Utilities/OpenView_SDK
+	docker build -t ${DOCKER_NAME} .
+	
+	echo Building ${DOCKER_QT_NAME}
+	cd ${WORKDIR}/../Utilities/OpenView_SDK_QT_Creator
+	chmod +x entrypoint.sh
+	docker build  --build-arg from_name=${DOCKER_NAME}  -t ${DOCKER_QT_NAME} .
 	
 fi
+
+cd ${cur_dir}

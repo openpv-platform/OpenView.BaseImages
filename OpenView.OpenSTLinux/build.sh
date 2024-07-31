@@ -30,7 +30,7 @@ DISTRO=hlio-rcd MACHINE=stm32mp1-hlio-rcd EULA_stm32mp1hliorcd=1 source layers/m
 echo 'CONNECTIVITY_CHECK_URIS = "https://www.google.com/"' > conf/sanity.conf
 bitbake hlio-image-rcd-base
 
-if [ "$build_docker" == "yes" ]; then
+if [ "$build_docker" = "yes" ]; then
 	bitbake -c populate_sdk hlio-image-rcd-base
 fi
 
@@ -65,15 +65,6 @@ zip -r ../image.zip *
 cd $current_directory
 rm -rf $working_directory
 
-if [ "$build_docker" == "yes" ]; then
-	# Zip the sdk
-	echo
-	echo Packaging the sdk:
-	rm -f sdk.*.zip
-	cp InstallQtToolchain.sh build-hliorcd-stm32mp1-hlio-rcd/tmp-glibc/deploy/sdk/.
-	zip -j sdk.zip build-hliorcd-stm32mp1-hlio-rcd/tmp-glibc/deploy/sdk/*
-fi
-
 # Collect the ota image
 echo Packaging the ota image:
 working_directory=$current_directory/ota
@@ -97,3 +88,24 @@ mv ota.zip BuildOutputs/ota.$bsp_version_info.zip
 cp Distribution.release.json BuildOutputs/Distribution.release.json
 cp DistributionUpgrade.release.json BuildOutputs/DistributionUpgrade.release.json
 
+
+
+if [ "$build_docker" = "yes" ]; then
+	# Zip the sdk
+	echo
+	echo "Moving SDK files to Docker Build Directory"
+ 	mv build-hliorcd-stm32mp1-hlio-rcd/tmp-glibc/deploy/sdk/hlio-image-rcd-base-hlio-rcd-stm32mp1-hlio-rcd-x86_64-toolchain-4.0.2-snapshot.sh $current_directory/../Utilities/OpenView_SDK/toolchain.sh
+
+	DOCKER_NAME=openpv/openview_sdk_3_0:${bsp_version_info}
+	DOCKER_QT_NAME=openpv/openview_qt_creator_3_0:${bsp_version_info}
+	
+	echo Building ${DOCKER_NAME}
+	cd  $current_directory/../Utilities/OpenView_SDK
+	docker build -t ${DOCKER_NAME} .
+	
+	echo Building ${DOCKER_QT_NAME}
+	cd ${WORKDIR}/../Utilities/OpenView_SDK_QT_Creator
+	chmod +x entrypoint.sh
+	docker build  --build-arg from_name=${DOCKER_NAME}  -t ${DOCKER_QT_NAME} .
+	
+fi

@@ -60,6 +60,18 @@ variables:
       value: 'layers/meta-st/meta-hlio-rcd/recipes-hlio/bsp-info/files/bsp-version'
     ${{ if eq( parameters.BSP, 'OpenViewPro') }}: 
       value: 'meta-openviewpro/recipes-hlio/bsp-info/files/bsp-version'
+
+  - name: SdkRepositoryName
+    ${{ if eq( parameters.BSP, 'OpenView') }}: 
+      value: 'openpv/openview_sdk_3_0'
+    ${{ if eq( parameters.BSP, 'OpenViewPro') }}: 
+      value: 'openpv/openviewpro_sdk_3_0'
+      
+  - name: QtRepositoryName
+    ${{ if eq( parameters.BSP, 'OpenView') }}: 
+      value: 'openpv/openview_qt_creator_3_0'
+    ${{ if eq( parameters.BSP, 'OpenViewPro') }}: 
+      value: 'openpv/openviewpro_qt_creator_3_0'
       
 jobs:
 
@@ -101,12 +113,22 @@ jobs:
   steps:
   - bash: echo "Ran YoctoWorker pipeline after main build pipeline"
     displayName: 'Main PipelineBuild Starting'
-  
+
+  - task: DockerInstaller@0
+    inputs:
+      dockerVersion: '17.09.0-ce'
+
+  - task: Docker@2
+    displayName: Login to DockerHub
+    inputs:
+      containerRegistry: 'DockerHub - OpenPV'
+      command: 'login'
+
   - task: UseDotNet@2
     displayName: Load DotNet 8
     inputs:
       version: '8.x'
-        
+  
   - task: CmdLine@2
     displayName: 'Generate Version Number'
     inputs:
@@ -115,6 +137,19 @@ jobs:
         git submodule update
         cd $(BspBuildFolder)
         bash ../Utilities/build_versions.sh $(MajorVersion) $(VersionPath) $(DescriptionPath) $(BuildTitle).$(CodeName)
+
+  - task: CmdLine@2
+    displayName: 'Setup Docker'
+    inputs:
+      script: |
+      
+        sudo chmod 666 /var/run/docker.sock
+        sudo systemctl stop docker
+        sudo rm -rf /var/lib/docker
+        sudo mkdir /var/lib/docker
+        sudo mkdir /home/azureuser/ramdisk/docker
+        sudo mount --rbind /home/azureuser/ramdisk/docker /var/lib/docker
+        sudo systemctl start docker
 
   - task: CmdLine@2
     displayName: 'Execute Bitbake Script'
@@ -141,6 +176,22 @@ jobs:
     inputs:
       script: |
         EnovationCloud.CommandLine --UploadToSpark $(Build.SourcesDirectory)/$(BspBuildFolder)/BuildOutputs sparkserviceprod.azurewebsites.net  $(SparkLogin) $(SparkPassword) $(Build.BuildNumber)
+
+  - task: Docker@2
+    displayName: Push SDK Image
+    inputs:
+      containerRegistry: 'DockerHub - OpenPV'
+      repository: '$(SdkRepositoryName)'
+      command: 'push'
+      tags: '$(BSP_VERSION)'
+
+  - task: Docker@2
+    displayName: Push QT Image
+    inputs:
+      containerRegistry: 'DockerHub - OpenPV'
+      repository: '$(QTRepositoryName)'
+      command: 'push'
+      tags: '$(BSP_VERSION)'
 
 - job: StopVM
   condition: true
