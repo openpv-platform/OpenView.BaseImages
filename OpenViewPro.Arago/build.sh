@@ -102,8 +102,8 @@ if [ "$build_docker" = "yes" ]; then
 	echo "Moving SDK files to Docker Build Directory"
  	mv  ${YOCTO_DIR}/build/deploy-ti/sdk/arago-2023.10-toolchain-2023.10.sh ${WORKDIR}/../Utilities/OpenView_SDK/toolchain.sh
 
-	DOCKER_NAME=openpv/openviewpro_sdk_3_0}:${bsp_version_info}
-	DOCKER_QT_NAME=openpv/openviewpro_qt_creator_3_0}:${bsp_version_info}
+	DOCKER_NAME=openpv/openviewpro_sdk_3_0:${bsp_version_info}
+	DOCKER_QT_NAME=openpv/openviewpro_qt_creator_3_0:${bsp_version_info}
 	
 	echo Building ${DOCKER_NAME}
 	cd ${WORKDIR}/../Utilities/OpenView_SDK

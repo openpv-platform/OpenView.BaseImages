@@ -85,19 +85,12 @@ jobs:
 
   # Start VM to do work
   - task: AzureCLI@2
+    displayName: Start Build Server
     inputs:
       azureSubscription: 'OpenPV Build Servers'
       scriptType: 'ps'
       scriptLocation: 'inlineScript'
       inlineScript: 'az vm start --resource-group BuildServers --name yavin --subscription 0406bc4f-a7d9-48a0-b265-e79413484543'
-
-  # Start agent in VM to run worker pipeline
-  - task: AzureCLI@2
-    inputs:
-      azureSubscription: 'OpenPV Build Servers'
-      scriptType: 'ps'
-      scriptLocation: 'inlineScript'
-      inlineScript: 'az vm run-command invoke --resource-group BuildServers --name yavin --subscription 0406bc4f-a7d9-48a0-b265-e79413484543 --command-id RunShellScript --scripts "sudo mount -t tmpfs -o rw,size=256G tmpfs /home/azureuser/ramdisk && sudo chown -R azureuser:azureuser /home/azureuser/ramdisk"'
 
 - job: Builder
   dependsOn:
@@ -146,9 +139,10 @@ jobs:
         sudo chmod 666 /var/run/docker.sock
         sudo systemctl stop docker
         sudo rm -rf /var/lib/docker
+        sudo rm -rf /datadrive/docker
         sudo mkdir /var/lib/docker
-        sudo mkdir /home/azureuser/ramdisk/docker
-        sudo mount --rbind /home/azureuser/ramdisk/docker /var/lib/docker
+        sudo mkdir /datadrive/docker
+        sudo mount --rbind /datadrive/docker /var/lib/docker
         sudo systemctl start docker
 
   - task: CmdLine@2

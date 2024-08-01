@@ -88,8 +88,6 @@ mv ota.zip BuildOutputs/ota.$bsp_version_info.zip
 cp Distribution.release.json BuildOutputs/Distribution.release.json
 cp DistributionUpgrade.release.json BuildOutputs/DistributionUpgrade.release.json
 
-
-
 if [ "$build_docker" = "yes" ]; then
 	# Zip the sdk
 	echo

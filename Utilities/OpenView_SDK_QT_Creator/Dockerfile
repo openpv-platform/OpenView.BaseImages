@@ -27,6 +27,5 @@ RUN \
 ADD qt_kits_3.0.config /root/.config
 
 ADD entrypoint.sh /home/user/entrypoint.sh
-RUN chown -x /home/user/entrypoint.sh
 
 WORKDIR /home/user
