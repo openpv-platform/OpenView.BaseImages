@@ -27,5 +27,6 @@ RUN \
 ADD qt_kits_3.0.config /root/.config
 
 ADD entrypoint.sh /home/user/entrypoint.sh
+RUN chmod 777 /home/user/entrypoint.sh
 
 WORKDIR /home/user
