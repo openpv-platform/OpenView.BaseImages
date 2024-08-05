@@ -108,12 +108,6 @@ if [ "$build_docker" = "yes" ]; then
 	echo Building ${DOCKER_NAME}
 	cd ${WORKDIR}/../Utilities/OpenView_SDK
 	docker build -t ${DOCKER_NAME} .
-	
-	echo Building ${DOCKER_QT_NAME}
-	cd ${WORKDIR}/../Utilities/OpenView_SDK_QT_Creator
-	chmod +x entrypoint.sh
-	docker build  --build-arg from_name=${DOCKER_NAME}  -t ${DOCKER_QT_NAME} .
-	
 fi
 
 cd ${cur_dir}
