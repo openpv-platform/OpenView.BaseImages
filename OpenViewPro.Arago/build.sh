@@ -51,6 +51,7 @@ export MACHINE=j722s-evm
 
 # Generate the ext4 file for USB DFU flashing
 echo 'IMAGE_FSTYPES:append = " ext4"' >> conf/local.conf
+echo 'INHERIT += "rm_work"' >> conf/local.conf
 
 #echo 'ARAGO_BRAND = "adas"' >> conf/local.conf
 #echo "ARAGO_RT_ENABLE = \"1\"" >> conf/local.conf
@@ -100,13 +101,12 @@ cp ${WORKDIR}/Distribution.release.json ${WORKDIR}/BuildOutputs/Distribution.rel
 if [ "$build_docker" = "yes" ]; then
 
 	echo "Moving SDK files to Docker Build Directory"
- 	mv  ${YOCTO_DIR}/build/deploy-ti/sdk/arago-2023.10-toolchain-2023.10.sh ${WORKDIR}/../Utilities/OpenView_SDK/toolchain.sh
+ 	mv  ${YOCTO_DIR}/build/deploy-ti/sdk/arago-2023.10-toolchain-2023.10.sh ${WORKDIR}/../Utilities/OpenViewPro_SDK/toolchain.sh
 
 	DOCKER_NAME=openpv/openviewpro_sdk_3_0:${bsp_version_info}
-	DOCKER_QT_NAME=openpv/openviewpro_qt_creator_3_0:${bsp_version_info}
 	
 	echo Building ${DOCKER_NAME}
-	cd ${WORKDIR}/../Utilities/OpenView_SDK
+	cd ${WORKDIR}/../Utilities/OpenViewPro_SDK
 	docker build -t ${DOCKER_NAME} .
 fi
 
