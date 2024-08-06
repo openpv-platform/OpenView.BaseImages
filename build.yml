@@ -179,6 +179,15 @@ jobs:
       command: 'push'
       tags: '$(BSP_VERSION)'
 
+  - task: Docker@2
+    displayName: Push QT Image
+    inputs:
+      containerRegistry: 'DockerHub - OpenPV'
+      repository: '$(QtRepositoryName)'
+      command: 'push'
+      tags: '$(BSP_VERSION)'
+
+
 - job: StopVM
   condition: true
   pool:

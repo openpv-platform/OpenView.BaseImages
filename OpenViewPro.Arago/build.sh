@@ -108,6 +108,14 @@ if [ "$build_docker" = "yes" ]; then
 	echo Building ${DOCKER_NAME}
 	cd ${WORKDIR}/../Utilities/OpenViewPro_SDK
 	docker build -t ${DOCKER_NAME} .
+	
+	DOCKER_QT_NAME=openpv/openviewpro_qt_creator_3_0:${bsp_version_info}
+	
+	echo Building ${DOCKER_QT_NAME}
+	cd ${WORKDIR}/../Utilities/OpenViewPro_SDK_QT_Creator
+	chmod +x entrypoint.sh
+	docker build  --build-arg from_name=${DOCKER_NAME}  -t ${DOCKER_QT_NAME} .
+	
 fi
 
 cd ${cur_dir}
