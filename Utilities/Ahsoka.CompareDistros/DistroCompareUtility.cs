@@ -213,8 +213,8 @@ internal class DistroCompareUtility
    
         // Check Version and Return if Not Matching
       
-        builder.AppendLine($"fromVerCheck=$(cat /mnt/rootfs/usr/share/bsp-info/bsp-version | grep -c {fromVer})");
-        builder.AppendLine("if [ $fromVerCheck -eq 1 ]; then");
+        //builder.AppendLine($"fromVerCheck=$(cat /mnt/rootfs/usr/share/bsp-info/bsp-version | grep -c {fromVer})");
+        //builder.AppendLine("if [ $fromVerCheck -eq 1 ]; then");
 
         // Execute Deletes
         builder.AppendLine();
@@ -254,9 +254,9 @@ internal class DistroCompareUtility
 
 
         builder.AppendLine();
-        builder.AppendLine("else ");
-        builder.AppendLine($"   echo 'Incorrect Upgrade Version.  This package can only be applied to BSP Version {fromVer}'");
-        builder.AppendLine("fi ");
+        //builder.AppendLine("else ");
+        //builder.AppendLine($"   echo 'Incorrect Upgrade Version.  This package can only be applied to BSP Version {fromVer}'");
+        //builder.AppendLine("fi ");
 
         return builder.ToString().ReplaceLineEndings("\n");
     }

@@ -14,7 +14,7 @@
     "OriginalFileSizeInBytes": 0,
     "Contents": [
       {
-        "Path": "ota.*.zip",
+        "Path": "upgrade.*.zip",
         "DownloadToken": null,
         "SizeInBytes": 0,
         "Hash": null

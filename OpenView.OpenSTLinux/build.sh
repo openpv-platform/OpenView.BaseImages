@@ -3,7 +3,11 @@
 bsp_version_info=$1
 build_docker=$2
 
-echo  Building Image=${bsp_version_info} UpdateDocker=${build_docker}
+if [ "$bsp_version_info" = "" ]; then
+    bsp_version_info="unknown"
+fi
+
+echo Building Image=${bsp_version_info} UpdateDocker=${build_docker}
 
 # Reset $1 for bitbake compatibility
 shift $#
@@ -31,7 +35,7 @@ echo 'CONNECTIVITY_CHECK_URIS = "https://www.google.com/"' > conf/sanity.conf
 bitbake hlio-image-rcd-base
 
 if [ "$build_docker" = "yes" ]; then
-	bitbake -c populate_sdk hlio-image-rcd-base
+    bitbake -c populate_sdk hlio-image-rcd-base
 fi
 
 cd $current_directory
@@ -72,6 +76,8 @@ echo $working_directory
 rm -rf $working_directory
 mkdir $working_directory
 ./layers/meta-st/meta-hlio-rcd/ota-files/prepare-ramdisk.sh "./build-hliorcdota-stm32mp1-hlio-rcd-ota/tmp-glibc/deploy/images/stm32mp1-hlio-rcd-ota/hlio-image-rcd-ota-hlio-rcd-ota-stm32mp1-hlio-rcd-ota.cpio" $working_directory
+cp $current_directory/upgrade.sh $working_directory
+cp $current_directory/upgrade_start.sh $working_directory
 cd $working_directory
 
 # Zip the ota image
@@ -89,21 +95,20 @@ cp Distribution.release.json BuildOutputs/Distribution.release.json
 cp DistributionUpgrade.release.json BuildOutputs/DistributionUpgrade.release.json
 
 if [ "$build_docker" = "yes" ]; then
-	# Zip the sdk
-	echo
-	echo "Moving SDK files to Docker Build Directory"
- 	mv build-hliorcd-stm32mp1-hlio-rcd/tmp-glibc/deploy/sdk/hlio-image-rcd-base-hlio-rcd-stm32mp1-hlio-rcd-x86_64-toolchain-4.0.2-snapshot.sh $current_directory/../Utilities/OpenView_SDK/toolchain.sh
+    # Zip the sdk
+    echo
+    echo "Moving SDK files to Docker Build Directory"
+    mv build-hliorcd-stm32mp1-hlio-rcd/tmp-glibc/deploy/sdk/hlio-image-rcd-base-hlio-rcd-stm32mp1-hlio-rcd-x86_64-toolchain-4.0.2-snapshot.sh $current_directory/../Utilities/OpenView_SDK/toolchain.sh
 
-	DOCKER_NAME=openpv/openview_sdk_3_0:${bsp_version_info}
-	DOCKER_QT_NAME=openpv/openview_qt_creator_3_0:${bsp_version_info}
-	
-	echo Building ${DOCKER_NAME}
-	cd  $current_directory/../Utilities/OpenView_SDK
-	docker build -t ${DOCKER_NAME} .
-	
-	echo Building ${DOCKER_QT_NAME}
-	cd $current_directory/../Utilities/OpenView_SDK_QT_Creator
-	chmod +x entrypoint.sh
-	docker build  --build-arg from_name=${DOCKER_NAME} -t ${DOCKER_QT_NAME} .
-	
+    DOCKER_NAME=openpv/openview_sdk_3_0:${bsp_version_info}
+    DOCKER_QT_NAME=openpv/openview_qt_creator_3_0:${bsp_version_info}
+
+    echo Building ${DOCKER_NAME}
+    cd  $current_directory/../Utilities/OpenView_SDK
+    docker build -t ${DOCKER_NAME} .
+
+    echo Building ${DOCKER_QT_NAME}
+    cd $current_directory/../Utilities/OpenView_SDK_QT_Creator
+    chmod +x entrypoint.sh
+    docker build --build-arg from_name=${DOCKER_NAME} -t ${DOCKER_QT_NAME} .
 fi

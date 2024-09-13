@@ -72,7 +72,15 @@ variables:
       value: 'openpv/openview_qt_creator_3_0'
     ${{ if eq( parameters.BSP, 'OpenViewPro') }}: 
       value: 'openpv/openviewpro_qt_creator_3_0'
-      
+
+  - name: BspOriginVersion
+    value: '2023-09-07T080255.kirkstone.387e4f0'
+    readonly: true
+
+  - name: BspOriginFilename
+    value: 'image.$(BspOriginVersion).zip'
+    readonly: true
+
 jobs:
 
 - job: StartVM
@@ -101,8 +109,12 @@ jobs:
   
   variables:
     - name: BspBuildFolder
-      value: $(BspBuildName) 
-      
+      value: $(BspBuildName)
+    - name: BspBuildOutputs
+      value: '$(Build.SourcesDirectory)/$(BspBuildFolder)/BuildOutputs'
+    - name: BspUpgradeFolder
+      value: '$(Build.SourcesDirectory)/$(BspBuildFolder)/BuildOutputs/upgrade'
+
   steps:
   - bash: echo "Ran YoctoWorker pipeline after main build pipeline"
     displayName: 'Main PipelineBuild Starting'
@@ -166,12 +178,44 @@ jobs:
       arguments: 'update --global  EnovationCloud.CommandLine'
 
   - task: CmdLine@2
+    condition: and(succeeded(), eq(variables.BspBuildName, 'OpenView.OpenSTLinux'))
+    displayName: 'Create upgrade package'
+    inputs:
+      script: |
+        echo BspBuildOutputs = $(BspBuildOutputs)
+        echo BspUpgradeFolder = $(BspUpgradeFolder)
+        echo BspOriginVersion = $(BspOriginVersion)
+        echo BspOriginFilename = $(BspOriginFilename)
+        mkdir -p $(BspUpgradeFolder)
+        EnovationCloud.CommandLine --DownloadFromSpark sparkserviceprod.azurewebsites.net $(SparkLogin) $(SparkPassword) $(BspUpgradeFolder) "OpenPV Distribution" $(BspOriginVersion) $(BspOriginFilename)
+        cd $(BspUpgradeFolder)
+        # - Unzip source bsp image and current bsp image to create upgrade
+        unzip $(BspOriginFilename) -d sourcebspimage
+        rm $(BspOriginFilename)
+        cp $(BspBuildOutputs)/image.$(BSP_VERSION).zip .
+        unzip image.$(BSP_VERSION).zip -d currentbspimage
+        rm image.$(BSP_VERSION).zip
+        # - Unzip upgrade bsp pieces
+        mv $(BspBuildOutputs)/ota.$(BSP_VERSION).zip .
+        unzip ota.$(BSP_VERSION).zip -d upgradeimage
+        rm ota.$(BSP_VERSION).zip
+        # - Build diff with CompareDistros tool - this builds upgrade.zip from the CompareDistros Tool
+        dotnet run --project $(Build.SourcesDirectory)/Utilities/Ahsoka.CompareDistros -- ./sourcebspimage ./currentbspimage ./diffimage
+        # - Build upgrade image
+        cd ./diffimage
+        unzip upgrade.zip
+        rm upgrade.zip
+        mv ../upgradeimage/* .
+        zip -r $(BspBuildOutputs)/upgrade.$(BSP_VERSION).zip *
+
+  - task: CmdLine@2
     displayName: 'Push Packages to Spark'
     inputs:
       script: |
-        EnovationCloud.CommandLine --UploadToSpark $(Build.SourcesDirectory)/$(BspBuildFolder)/BuildOutputs sparkserviceprod.azurewebsites.net  $(SparkLogin) $(SparkPassword) $(Build.BuildNumber)
+        EnovationCloud.CommandLine --UploadToSpark $(BspBuildOutputs) sparkserviceprod.azurewebsites.net  $(SparkLogin) $(SparkPassword) $(Build.BuildNumber)
 
   - task: Docker@2
+    condition: and(succeeded(), eq(variables.CreateDocker, 'yes'))
     displayName: Push SDK Image
     inputs:
       containerRegistry: 'DockerHub - OpenPV'
@@ -180,6 +224,7 @@ jobs:
       tags: '$(BSP_VERSION)'
 
   - task: Docker@2
+    condition: and(succeeded(), eq(variables.CreateDocker, 'yes'))
     displayName: Push QT Image
     inputs:
       containerRegistry: 'DockerHub - OpenPV'
