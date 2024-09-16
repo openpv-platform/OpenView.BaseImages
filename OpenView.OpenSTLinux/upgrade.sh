@@ -67,5 +67,3 @@ echo -e "\t APPEND rootwait rw console=ttySTM0,115200" >> /boot/extlinux/extlinu
 # Reboot
 mv /boot/extlinux/extlinux.conf.temp  /boot/extlinux/extlinux.conf
 sync
-sleep 2
-reboot

@@ -22,15 +22,16 @@ echo "Screen size detected is: $SCREEN_SIZE" > /tmp/workingtext.txt
 sleep 2
 
 # Run bootfs upgrade
+echo "Writing bootfs" > /tmp/workingtext.txt
 ./bootfs.sh
 echo "Finished bootfs" > /tmp/workingtext.txt
 sleep 2
 
 # Run rootfs upgrade
-echo "Starting rootfs" > /tmp/workingtext.txt
+echo "Writing rootfs" > /tmp/workingtext.txt
 ./rootfs.sh
 echo "Finished rootfs" > /tmp/workingtext.txt
-sleep 1
+sleep 2
 
 # Restore and upgrade extlinux.conf
 echo -e "TIMEOUT 0"                  > /mnt/bootfs/extlinux/extlinux.conf.temp
@@ -38,7 +39,7 @@ echo -e "LABEL Hlio-RCD"            >> /mnt/bootfs/extlinux/extlinux.conf.temp
 echo -e "\t KERNEL /uImage"         >> /mnt/bootfs/extlinux/extlinux.conf.temp
 echo -e "\t FDTDIR /"               >> /mnt/bootfs/extlinux/extlinux.conf.temp
 echo -e "\t FDTOVERLAYS /overlays/active_screen-overlay.dtbo /overlays/active_m4-can-overlay.dtbo" >> /mnt/bootfs/extlinux/extlinux.conf.temp
-echo -e "\t APPEND root=PARTUUID=491f6117-415d-4f53-88c9-6e0de54deac6 rootwait rw quiet init="/sbin/hlio-init.sh"  console=ttySTM0,115200" >> /mnt/bootfs/extlinux/extlinux.conf.temp
+echo -e "\t APPEND root=PARTUUID=491f6117-415d-4f53-88c9-6e0de54deac6 rootwait rw quiet init=\"/sbin/hlio-init.sh\"  console=ttySTM0,115200" >> /mnt/bootfs/extlinux/extlinux.conf.temp
 
 # Set correct overlay active
 if [ $SCREEN_SIZE -eq 5 ]; then

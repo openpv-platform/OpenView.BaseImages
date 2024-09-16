@@ -210,38 +210,33 @@ internal class DistroCompareUtility
         StringBuilder builder = new StringBuilder();
         builder.AppendLine($"#!/bin/sh");
         builder.AppendLine();
-   
-        // Check Version and Return if Not Matching
-      
-        //builder.AppendLine($"fromVerCheck=$(cat /mnt/rootfs/usr/share/bsp-info/bsp-version | grep -c {fromVer})");
-        //builder.AppendLine("if [ $fromVerCheck -eq 1 ]; then");
-
+    
         // Execute Deletes
         builder.AppendLine();
-        builder.AppendLine("    #Executing Deletes");
+        builder.AppendLine("#Executing Deletes");
         foreach (var delete in volumeInfo.DeletedFiles)
         {
             // Execute Delete 
-            builder.AppendLine($"    rm -f '{destinationMount}{delete.FilePath.Replace("\\","/")}'");
+            builder.AppendLine($"rm -f '{destinationMount}{delete.FilePath.Replace("\\","/")}'");
         }
 
         // Execute Adds
         builder.AppendLine();
-        builder.AppendLine("    #Execute Copies / Adds and Set Permissions");
+        builder.AppendLine("#Execute Copies / Adds and Set Permissions");
         foreach (var addedItem in volumeInfo.AddedFiles.Where(x=>x.IsSymlink == false))
         {
             // Execute MV from Temp to New
             // Execute Delete 
             string destinationPath = $"{destinationMount}{addedItem.FilePath.Replace("\\", "/")}";
-            builder.AppendLine($"    mkdir -p '{Path.GetDirectoryName(destinationPath).Replace("\\","/")}'");
-            builder.AppendLine($"    cp -f '{originMount}{addedItem.FilePath.Replace("\\", "/")}' '{destinationMount}{addedItem.FilePath.Replace("\\", "/")}'");
-            builder.AppendLine($"    chmod {Convert.ToString((int)addedItem.Permissions, 8)} '{destinationMount}{addedItem.FilePath.Replace("\\", "/")}'");
+            builder.AppendLine($"mkdir -p '{Path.GetDirectoryName(destinationPath).Replace("\\","/")}'");
+            builder.AppendLine($"cp -f '{originMount}{addedItem.FilePath.Replace("\\", "/")}' '{destinationMount}{addedItem.FilePath.Replace("\\", "/")}'");
+            builder.AppendLine($"chmod {Convert.ToString((int)addedItem.Permissions, 8)} '{destinationMount}{addedItem.FilePath.Replace("\\", "/")}'");
             builder.AppendLine();
         }
 
         // Execute Symlinks
         builder.AppendLine();
-        builder.AppendLine("    #Create Symlinks");
+        builder.AppendLine("#Create Symlinks");
         foreach (var addedItem in volumeInfo.AddedFiles.Where(x => x.IsSymlink))
         {
             // Look for Links in Same Directory
@@ -249,15 +244,17 @@ internal class DistroCompareUtility
                 addedItem.SymlinkPath =  Path.GetDirectoryName(addedItem.FilePath).Replace("\\", "/") + "/" + addedItem.SymlinkPath;
 
             // Create Link / Overwrite if exists.
-            builder.AppendLine($"    ln -sf '{destinationMount}{addedItem.SymlinkPath.TrimStart('/')}' '{destinationMount}{addedItem.FilePath.Replace("\\", "/")}'");
+            var SymlinkPathOnly = Path.GetDirectoryName(addedItem.SymlinkPath);
+            var FilePathOnly = Path.GetDirectoryName(addedItem.FilePath);
+            if (SymlinkPathOnly == FilePathOnly)
+                addedItem.SymlinkPath = Path.GetFileName(addedItem.SymlinkPath);
+            else
+                addedItem.SymlinkPath = "/" + addedItem.SymlinkPath;
+
+            builder.AppendLine($"ln -sf '{addedItem.SymlinkPath}' '{destinationMount}{addedItem.FilePath.Replace("\\", "/")}'");
         }
 
-
         builder.AppendLine();
-        //builder.AppendLine("else ");
-        //builder.AppendLine($"   echo 'Incorrect Upgrade Version.  This package can only be applied to BSP Version {fromVer}'");
-        //builder.AppendLine("fi ");
-
         return builder.ToString().ReplaceLineEndings("\n");
     }
 
