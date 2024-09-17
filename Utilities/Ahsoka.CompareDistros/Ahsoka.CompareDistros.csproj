@@ -33,8 +33,6 @@
 		<AdditionalFiles Include="*.proto" />
 	</ItemGroup>
 
-	
-
 	<ItemGroup>
 	  <ProjectReference Include="..\ThirdPartyDiscUtils\Library\DiscUtils.Ext\DiscUtils.Ext.csproj" />
 	</ItemGroup>

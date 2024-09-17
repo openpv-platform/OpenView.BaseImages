@@ -66,13 +66,13 @@ internal class DistroCompareUtility
             var fromVersion = originFileList[versionKey];
             using Stream originVersion = originFs.GetFileInfo(fromVersion.FilePath).OpenRead();
             byte[] fromVerBytes = new byte[fromVersion.FileSize];
-            originVersion.ReadExactly(fromVerBytes, 0, fromVerBytes.Length);
+            originVersion.Read(fromVerBytes, 0, fromVerBytes.Length);
             fromVer = Encoding.UTF8.GetString(fromVerBytes).Trim();
 
             var toVersion = destinationFileList[versionKey];
             using Stream destVersion = destinationFs.GetFileInfo(fromVersion.FilePath).OpenRead();
             byte[] toVerBytes = new byte[toVersion.FileSize];
-            destVersion.ReadExactly(toVerBytes, 0, toVerBytes.Length);
+            destVersion.Read(toVerBytes, 0, toVerBytes.Length);
             toVer = Encoding.UTF8.GetString(toVerBytes).Trim();
         }
 
@@ -171,7 +171,7 @@ internal class DistroCompareUtility
                 // Write File
                 using Stream destFile = destinationFs.GetFileInfo(item.FilePath).OpenRead();
                 byte[] bytes = new byte[item.FileSize];
-                destFile.ReadExactly(bytes, 0, bytes.Length);
+                destFile.Read(bytes, 0, bytes.Length);
 
                 bytesComplete += item.FileSize;
                 percentComplete = (int)(((float)bytesComplete / (float)bytesTotal) * 100);
@@ -308,10 +308,10 @@ internal class DistroCompareUtility
     private bool AreStreamsEqual(Stream stream, Stream other)
     {
         byte[] originBuffer = new byte[stream.Length];
-        stream.ReadExactly(originBuffer, 0, (int)stream.Length);
+        stream.Read(originBuffer, 0, (int)stream.Length);
 
         byte[] destBuffer = new byte[other.Length];
-        other.ReadExactly(destBuffer, 0, (int)other.Length);
+        other.Read(destBuffer, 0, (int)other.Length);
 
         return destBuffer.SequenceEqual(originBuffer);
     }
