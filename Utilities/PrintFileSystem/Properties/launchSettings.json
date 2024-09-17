@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "PrintFileSystem": {
+      "commandName": "Project",
+      "commandLineArgs": "C:\\Projects"
+    }
+  }
+}
