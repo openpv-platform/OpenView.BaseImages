@@ -25,7 +25,7 @@ parameters:
 variables:
   
   - name: MajorVersion
-    value: 3
+    value: 4
 
   - name: BuildTitle
     value: ${{ parameters.BSP }}
