@@ -34,7 +34,7 @@ git pull
 mkdir -p ${YOCTO_DIR}/sources
 ln -s ${WORKDIR}/meta-openviewpro ${YOCTO_DIR}/sources/.
 
-./oe-layertool-setup.sh -f ${WORKDIR}/openviewpro-processor-sdk-analytics-09.02.00-config.txt
+./oe-layertool-setup.sh -f ${WORKDIR}/openviewpro-processor-sdk-linux-10_00_08_06-config.txt
 
 # source the yocto env
 cd build
@@ -46,15 +46,12 @@ IMAGE="hlio-image-openviewpro-base"
 export MACHINE=j722s-evm
 
 # Limit threads and cores to prevent using the harddrive swap space
-#echo 'BB_NUMBER_THREADS = "4"' >> conf/local.conf
-#echo 'PARALLEL_MAKE = "-j 4"' >> conf/local.conf
+#echo 'BB_NUMBER_THREADS = "2"' >> conf/local.conf
+#echo 'PARALLEL_MAKE = "-j 2"' >> conf/local.conf
 
-# Generate the ext4 file for USB DFU flashing
-echo 'IMAGE_FSTYPES:append = " ext4"' >> conf/local.conf
 echo 'INHERIT += "rm_work"' >> conf/local.conf
 
-#echo 'ARAGO_BRAND = "adas"' >> conf/local.conf
-#echo "ARAGO_RT_ENABLE = \"1\"" >> conf/local.conf
+#echo 'ARAGO_BRAND = "edgeai"' >> conf/local.conf
 
 #echo "PREFERRED_PROVIDER_wpa-supplicant = \"summit-supplicant-lwb-if\"" >> conf/local.conf
 #echo "PREFERRED_PROVIDER_wpa-supplicant-cli = \"summit-supplicant-lwb-if-cli\"" >> conf/local.conf
@@ -64,7 +61,7 @@ echo 'INHERIT += "rm_work"' >> conf/local.conf
 
 bitbake ${IMAGE}
 
-if [ "$build_docker" = "yes" ]; then
+if [ "$build_docker" == "yes" ]; then
 	bitbake -c populate_sdk ${IMAGE}
 fi
 
@@ -80,10 +77,11 @@ cp ${WORKDIR}/dfu-files/dfu-u-boot.img                                     ${WOR
 cp ${WORKDIR}/dfu-files/boot_settings_dfu.jpg                              ${WORKDIR}/${IMAGE}/.
 cp ${WORKDIR}/dfu-files/boot_settings_xspi.jpg                             ${WORKDIR}/${IMAGE}/.
 
-cp ${YOCTO_DIR}/build/deploy-ti/images/${MACHINE}/tiboot3.bin              ${WORKDIR}/${IMAGE}/.
-cp ${YOCTO_DIR}/build/deploy-ti/images/${MACHINE}/tispl.bin                ${WORKDIR}/${IMAGE}/.
-cp ${YOCTO_DIR}/build/deploy-ti/images/${MACHINE}/u-boot.img               ${WORKDIR}/${IMAGE}/.
-cp ${YOCTO_DIR}/build/deploy-ti/images/${MACHINE}/${IMAGE}-${MACHINE}.ext4 ${WORKDIR}/${IMAGE}/.
+cp ${YOCTO_DIR}/build/deploy-ti/images/${MACHINE}/tiboot3.bin              			${WORKDIR}/${IMAGE}/.
+#cp ${YOCTO_DIR}/build/deploy-ti/images/${MACHINE}/tispl.bin                			${WORKDIR}/${IMAGE}/.
+#cp ${YOCTO_DIR}/build/deploy-ti/images/${MACHINE}/u-boot.img               			${WORKDIR}/${IMAGE}/.
+cp ${YOCTO_DIR}/build/deploy-ti/images/${MACHINE}/fitImage               			${WORKDIR}/${IMAGE}/.
+cp ${YOCTO_DIR}/build/deploy-ti/images/${MACHINE}/${IMAGE}-${MACHINE}.rootfs.ext4 	${WORKDIR}/${IMAGE}/.
 
 echo "Packaging files to ${WORKDIR}/image.${bsp_version_info}.zip"
 rm ${WORKDIR}/image.${bsp_version_info}.zip
@@ -98,18 +96,18 @@ mv ${WORKDIR}/image.${bsp_version_info}.zip ${WORKDIR}/BuildOutputs/image.${bsp_
 echo "Copy Spark Manifest to Output"
 cp ${WORKDIR}/Distribution.release.json ${WORKDIR}/BuildOutputs/Distribution.release.json
 
-if [ "$build_docker" = "yes" ]; then
+if [ "$build_docker" == "yes" ]; then
 
 	echo "Moving SDK files to Docker Build Directory"
  	mv  ${YOCTO_DIR}/build/deploy-ti/sdk/arago-2023.10-toolchain-2023.10.sh ${WORKDIR}/../Utilities/OpenViewPro_SDK/toolchain.sh
 
-	DOCKER_NAME=openpv/openviewpro_sdk_3_0:${bsp_version_info}
+	DOCKER_NAME=openpv/openviewpro_sdk_4_0:${bsp_version_info}
 	
 	echo Building ${DOCKER_NAME}
 	cd ${WORKDIR}/../Utilities/OpenViewPro_SDK
 	docker build -t ${DOCKER_NAME} .
 	
-	DOCKER_QT_NAME=openpv/openviewpro_qt_creator_3_0:${bsp_version_info}
+	DOCKER_QT_NAME=openpv/openviewpro_qt_creator_4_0:${bsp_version_info}
 	
 	echo Building ${DOCKER_QT_NAME}
 	cd ${WORKDIR}/../Utilities/OpenViewPro_SDK_QT_Creator

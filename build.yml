@@ -63,15 +63,15 @@ variables:
 
   - name: SdkRepositoryName
     ${{ if eq( parameters.BSP, 'OpenView') }}: 
-      value: 'openpv/openview_sdk_3_0'
+      value: 'openpv/openview_sdk_4_0'
     ${{ if eq( parameters.BSP, 'OpenViewPro') }}: 
-      value: 'openpv/openviewpro_sdk_3_0'
+      value: 'openpv/openviewpro_sdk_4_0'
       
   - name: QtRepositoryName
     ${{ if eq( parameters.BSP, 'OpenView') }}: 
-      value: 'openpv/openview_qt_creator_3_0'
+      value: 'openpv/openview_qt_creator_4_0'
     ${{ if eq( parameters.BSP, 'OpenViewPro') }}: 
-      value: 'openpv/openviewpro_qt_creator_3_0'
+      value: 'openpv/openviewpro_qt_creator_4_0'
 
   - name: BspOriginVersion
     value: '2023-06-09T124926.kirkstone.d9ece39'

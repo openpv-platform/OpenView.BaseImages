@@ -61,18 +61,13 @@ find_dfu_name "tiboot3.bin"
 dfu-util.exe -a tiboot3.bin -D .\tiboot3.bin
 
 echo "Loading tispl.bin to NOR"
-find_file ".\tispl.bin"
+find_file ".\fitImage"
 find_dfu_name "tispl.bin"
-dfu-util.exe -a tispl.bin -D .\tispl.bin
-
-echo "Loading u-boot.img to NOR"
-find_file ".\u-boot.img"
-find_dfu_name "u-boot.img"
-dfu-util.exe -R -a u-boot.img -D .\u-boot.img
+dfu-util.exe -R -a tispl.bin -D .\fitImage
 
 # After the NOR images are flashed, the setup automatically provides access to the EMMC.
 # Finally update the EMMC ext4.
 echo "Loading rootfs to EMMC"
-find_file ".\hlio-image-openviewpro-base-j722s-evm.ext4"
+find_file ".\hlio-image-openviewpro-base-j722s-evm.rootfs.ext4"
 find_dfu_name "rootfs"
-dfu-util.exe -R -a rootfs -D .\hlio-image-openviewpro-base-j722s-evm.ext4
+dfu-util.exe -R -a rootfs -D .\hlio-image-openviewpro-base-j722s-evm.rootfs.ext4
