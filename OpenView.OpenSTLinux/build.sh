@@ -100,8 +100,8 @@ if [ "$build_docker" = "yes" ]; then
     echo "Moving SDK files to Docker Build Directory"
     mv build-hliorcd-stm32mp1-hlio-rcd/tmp-glibc/deploy/sdk/hlio-image-rcd-base-hlio-rcd-stm32mp1-hlio-rcd-x86_64-toolchain-4.0.2-snapshot.sh $current_directory/../Utilities/OpenView_SDK/toolchain.sh
 
-    DOCKER_NAME=openpv/openview_sdk_3_0:${bsp_version_info}
-    DOCKER_QT_NAME=openpv/openview_qt_creator_3_0:${bsp_version_info}
+    DOCKER_NAME=openpv/openview_sdk_4_0:${bsp_version_info}
+    DOCKER_QT_NAME=openpv/openview_qt_creator_4_0:${bsp_version_info}
 
     echo Building ${DOCKER_NAME}
     cd  $current_directory/../Utilities/OpenView_SDK
