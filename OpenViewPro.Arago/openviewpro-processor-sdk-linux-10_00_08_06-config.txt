@@ -12,7 +12,7 @@ meta-arm,https://git.yoctoproject.org/meta-arm,scarthgap,ecece16871afe6b674d2aaf
 meta-clang,https://github.com/kraj/meta-clang,scarthgap,fe561f41aef0cff9e6f96730ab59f28dca2eb682,layers=
 oe-core,https://git.openembedded.org/openembedded-core,scarthgap,1c9d3c22718bf49ae85c2d06e0ee60ebdc2fd0c1,layers=meta
 #meta-summit-radio,https://github.com/LairdCP/meta-summit-radio.git,lrd-11.171.0.x,7edb8b52fca403d8f5bed2ba50eb2c8f9675e9bf,layers=meta-summit-radio
-meta-webkit,https://github.com/Igalia/meta-webkit,main,71b075ace093a6f7ef00ef68ad2b2ccb4f3535cf,layers=
+meta-webkit,https://github.com/Igalia/meta-webkit,scarthgap,ff17c29cd948c5f8d432af5fdaf30b27211df61b,layers=
 OECORELAYERCONF=./sources/meta-openviewpro/conf/bblayers.conf.sample
 OECORELOCALCONF=./sample-files/local-arago64-v2.conf.sample
 BITBAKE_INCLUSIVE_VARS=yes
