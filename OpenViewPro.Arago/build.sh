@@ -34,7 +34,7 @@ git pull
 mkdir -p ${YOCTO_DIR}/sources
 ln -s ${WORKDIR}/meta-openviewpro ${YOCTO_DIR}/sources/.
 
-./oe-layertool-setup.sh -f ${WORKDIR}/openviewpro-processor-sdk-linux-10_00_08_06-config.txt
+./oe-layertool-setup.sh -f ${WORKDIR}/openviewpro-processor-sdk-linux-10_01_08_01-config.txt
 
 # source the yocto env
 cd build
@@ -42,6 +42,10 @@ cd build
 
 # Build
 IMAGE="hlio-image-openviewpro-base"
+
+PLUGIN_IMAGES="hlio-image-openviewpro-webbrowser \
+	hlio-image-openviewpro-docker \
+	"
 
 export MACHINE=j722s-evm
 
@@ -59,7 +63,7 @@ echo 'INHERIT += "rm_work"' >> conf/local.conf
 #echo "LWB_REGDOMAIN = \"US\"" >> conf/local.conf
 #echo "PREFERRED_RPROVIDER_wireless-regdb-static = \"60-radio-firmware-usb-usb\"" >> conf/local.conf
 
-bitbake ${IMAGE}
+bitbake ${IMAGE} ${PLUGIN_IMAGES}
 
 if [ "$build_docker" == "yes" ]; then
 	bitbake -c populate_sdk ${IMAGE}
@@ -68,6 +72,48 @@ fi
 echo "Moving build output files to ${WORKDIR}/${IMAGE}"
 rm -r ${WORKDIR}/${IMAGE}
 mkdir ${WORKDIR}/${IMAGE}
+
+# Create a dependency list for each plugin image based on the primary image
+for plugin_image in $PLUGIN_IMAGES; do
+	echo "Finding dependencies for $image_name"
+	PACKAGE_NAMES=$(comm -13 ./deploy-ti/images/${MACHINE}/${IMAGE}-${MACHINE}.rootfs.manifest \
+	         ./deploy-ti/images/${MACHINE}/${plugin_image}-${MACHINE}.rootfs.manifest | \
+			 sed 's/[ ]\{1,\}.*$//' | \
+			 sed '/^packagegroup.*$/d')
+
+	# Iterate over each package name in the file
+	IPK_LIST=""
+	for package_name in $PACKAGE_NAMES; do
+		if [[ -n "$package_name" ]]; then
+			echo "Searching for IPK file for package: $package_name"
+
+			# Find corresponding .ipk file in build directory.
+			# Check only a few levels deep inside our known work directory
+			found_files=$(find ${YOCTO_DIR}/build/arago-tmp-default-glibc/deploy/ipk/aarch64/ -maxdepth 1 -type f -name "${package_name}_*.ipk")
+
+			if [[ -n "$found_files" ]]; then
+				IPK_LIST="$IPK_LIST $found_files"
+				echo "Found IPK File(s):"
+				echo "$found_files"
+			else
+				echo "No IPK file found for package: $package_name"
+			fi
+		fi
+	done
+
+	# If any IPK files were found, zip them into an associated package
+	if [[ -n "$IPK_LIST" ]]; then
+		ZIP_FILE=${plugin_image}_ipks.zip
+		rm -f $ZIP_FILE
+		echo "Zipping found IPK files into $ZIP_FILE..."
+		zip -j "$ZIP_FILE" $IPK_LIST
+		echo "IPK files successfully zipped into $ZIP_FILE"
+		echo "Moving $ZIP_FILE to ${WORKDIR}/${IMAGE}"
+		cp ${YOCTO_DIR}/build/${ZIP_FILE} ${WORKDIR}/${IMAGE}/.
+	else
+		echo "No IPK files were found, skipping zipping process."
+	fi
+done
 
 cp ${WORKDIR}/dfu-files/flash.ps1                                          ${WORKDIR}/${IMAGE}/.
 cp ${WORKDIR}/dfu-files/flash.sh                                           ${WORKDIR}/${IMAGE}/.
