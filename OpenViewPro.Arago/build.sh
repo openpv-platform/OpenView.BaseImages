@@ -49,19 +49,9 @@ PLUGIN_IMAGES="hlio-image-openviewpro-webbrowser \
 
 export MACHINE=j722s-evm
 
-# Limit threads and cores to prevent using the harddrive swap space
-#echo 'BB_NUMBER_THREADS = "2"' >> conf/local.conf
-#echo 'PARALLEL_MAKE = "-j 2"' >> conf/local.conf
-
 echo 'INHERIT += "rm_work"' >> conf/local.conf
 
 #echo 'ARAGO_BRAND = "edgeai"' >> conf/local.conf
-
-#echo "PREFERRED_PROVIDER_wpa-supplicant = \"summit-supplicant-lwb-if\"" >> conf/local.conf
-#echo "PREFERRED_PROVIDER_wpa-supplicant-cli = \"summit-supplicant-lwb-if-cli\"" >> conf/local.conf
-#echo "PREFERRED_PROVIDER_wpa-supplicant-passphrase = \"summit-supplicant-lwb-if-passphrase\"" >> conf/local.conf
-#echo "LWB_REGDOMAIN = \"US\"" >> conf/local.conf
-#echo "PREFERRED_RPROVIDER_wireless-regdb-static = \"60-radio-firmware-usb-usb\"" >> conf/local.conf
 
 bitbake ${IMAGE} ${PLUGIN_IMAGES}
 

@@ -13,9 +13,6 @@ meta-clang,https://github.com/kraj/meta-clang,scarthgap,9fbfa9db33131abdf3870a94
 oe-core,https://github.com/openembedded/openembedded-core,scarthgap,a051a066da2874b95680d0353dfa18c1d56b2670,layers=meta
 meta-tisdk,https://git.ti.com/git/ti-sdk-linux/meta-tisdk.git,scarthgap,d73e2e4482d812c1eb456eaaca7bd50d62361de1,layers=
 
-#meta-summit-radio,https://github.com/LairdCP/meta-summit-radio.git,lrd-11.171.0.x,7edb8b52fca403d8f5bed2ba50eb2c8f9675e9bf,layers=meta-summit-radio
-meta-webkit,https://github.com/Igalia/meta-webkit,scarthgap,ff17c29cd948c5f8d432af5fdaf30b27211df61b,layers=
-
 OECORELAYERCONF=./sources/meta-openviewpro/conf/bblayers.conf.sample
 OECORELOCALCONF=./sources/meta-openviewpro/conf/local.conf.sample
 BITBAKE_INCLUSIVE_VARS=yes
