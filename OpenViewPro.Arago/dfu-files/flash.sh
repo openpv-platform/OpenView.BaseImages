@@ -9,11 +9,14 @@
 # TI has a branded DFU driver for Stellaris boards which works but will need updated via Windows Device Manager twice.
 # Once for the first connection, and once more after the r5 core is loaded with firmware.
 
-is_wsl2() {
+vidpid="0451:6165"
+use_fastboot=0
+
+function is_wsl2 {
     grep -q WSL2 /proc/version
 }
 
-check_if_binary_exists() {
+function check_if_binary_exists {
     binary_name=$1
     ret_true=0
     ret_false=1
@@ -29,13 +32,28 @@ function find_dfu_name {
     echo "Looking for USB dfu location: $1"
     for i in $(seq 1 5)
     do
-        if corrected_dfu_util -l | grep -q $1; then
+        if corrected_dfu_util -d $vidpid -l | grep -q $1; then
             echo "DFU mode device $value found."
             return
         fi
         sleep 1.5
     done
     echo "Unable to find USB dfu location. Please ensure device is connected in DFU mode and driver is properly assigned."
+    exit
+}
+
+function wait_on_dfu_name {
+    echo "Waiting for $1..."
+    for i in $(seq 1 100)
+    do
+        echo -n "."
+        if corrected_dfu_util -d $vidpid  -l | grep -q $1; then
+            echo "DFU mode device $value found."
+            return
+        fi
+        sleep 1.5
+    done
+    echo "ERROR: DFU device did not return after flashing."
     exit
 }
 
@@ -48,7 +66,7 @@ function find_file {
     fi
 }
 
-corrected_dfu_util() {
+function corrected_dfu_util {
     wsl_dfu_util="dfu-util.exe"
     dfu_util="dfu-util"
 
@@ -67,10 +85,43 @@ corrected_dfu_util() {
     fi
 }
 
+function corrected_fastboot {
+    wsl_fast_boot="fastboot.exe"
+    fast_boot="fastboot"
+
+    if is_wsl2; then
+        if check_if_binary_exists $wsl_fast_boot; then
+            "$wsl_fast_boot" $@
+        else
+            echo "Please add fastboot.exe to the Windows path and re-start WSL instance."
+        fi
+    else
+        if check_if_binary_exists $fast_boot; then
+            "$fast_boot" $@
+        else
+            echo "Please install fastboot package from android SDK platform tools."
+        fi
+    fi
+}
+
+function find_fastboot_name {
+    echo "Looking for USB fastboot device: $1"
+    for i in $(seq 1 5)
+    do
+        if corrected_fastboot devices | grep -q $1; then
+            echo "Fastboot device $value found."
+            return
+        fi
+        sleep 1.5
+    done
+    echo "Unable to find USB fastboot device. Please ensure ADB fastboot driver is installed."
+    exit
+}
+
 echo "Loading initial tiboot3.bin to R5 core RAM."
 find_file "./dfu-tiboot3-j722s-hs-fs-evm-r5.bin"
 find_dfu_name "bootloader"
-corrected_dfu_util -R -a bootloader -D ./dfu-tiboot3-j722s-hs-fs-evm-r5.bin
+corrected_dfu_util -d $vidpid -R -a bootloader -D ./dfu-tiboot3-j722s-hs-fs-evm-r5.bin
 
 # At this step, the device may need re-assigned to TI's driver again.
 # Should have tispl.bin and u-boot.img locations available at this step.
@@ -78,27 +129,42 @@ corrected_dfu_util -R -a bootloader -D ./dfu-tiboot3-j722s-hs-fs-evm-r5.bin
 echo "Loading A53 binaries to RAM."
 find_file "./dfu-tispl.bin"
 find_dfu_name "tispl.bin"
-corrected_dfu_util -R -a tispl.bin -D ./dfu-tispl.bin
+corrected_dfu_util -d $vidpid -R -a tispl.bin -D ./dfu-tispl.bin
 
 find_file "./dfu-u-boot.img"
 find_dfu_name "u-boot.img"
-corrected_dfu_util -R -a u-boot.img -D ./dfu-u-boot.img
+if [ "$use_fastboot" -eq 0 ]; then
+    corrected_dfu_util -d $vidpid -R -a u-boot.img -D ./dfu-u-boot.img
+else
+    corrected_dfu_util -d $vidpid -R -a u-boot.img -D ./dfu-u-boot-fastboot.img
+fi;
 
 # The custom dfu-u-boot image automatically provides access to the NOR.
-# Should have NOR locations available at this step. The NOR images are tispl.bin and u-boot.img.
+# Should have NOR locations available at this step.
 echo "Loading tiboot3.bin to NOR"
 find_file "./tiboot3.bin"
 find_dfu_name "tiboot3.bin"
-corrected_dfu_util -a tiboot3.bin -D ./tiboot3.bin
+corrected_dfu_util -d $vidpid -a tiboot3.bin -D ./tiboot3.bin
 
 echo "Loading tispl.bin to NOR"
 find_file "./fitImage"
 find_dfu_name "tispl.bin"
-corrected_dfu_util -R -a tispl.bin -D ./fitImage
+corrected_dfu_util -d $vidpid -R -a tispl.bin -D ./fitImage
 
-# After the NOR images are flashed, the setup automatically provides access to the EMMC.
-# Finally update the EMMC ext4.
-echo "Loading rootfs to EMMC"
-find_file "./hlio-image-openviewpro-base-j722s-evm.rootfs.ext4"
-find_dfu_name "rootfs"
-corrected_dfu_util -R -a rootfs -D ./hlio-image-openviewpro-base-j722s-evm.rootfs.ext4
+echo "Loading wic.gz to RAM"
+find_file "./hlio-image-openviewpro-base-j722s-evm.rootfs.wic.gz"
+if [ "$use_fastboot" -eq 0 ]; then
+    find_dfu_name "wic.gz"
+    corrected_dfu_util -d $vidpid -R -a wic.gz -D ./hlio-image-openviewpro-base-j722s-evm.rootfs.wic.gz
+else
+    find_fastboot_name "fastboot"
+    corrected_fastboot stage ./hlio-image-openviewpro-base-j722s-evm.rootfs.wic.gz
+    corrected_fastboot continue
+fi;
+
+echo "Writing wic.gz to emmc."
+wait_on_dfu_name "finished"
+#Disconnect from device
+corrected_dfu_util -d $vidpid -e
+
+echo "Finished flashing device."

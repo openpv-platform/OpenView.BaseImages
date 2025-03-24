@@ -42,9 +42,11 @@ cd build
 
 # Build
 IMAGE="hlio-image-openviewpro-base"
+IMAGE_FULL="hlio-image-openviewpro-full"
 
 PLUGIN_IMAGES="hlio-image-openviewpro-webbrowser \
 	hlio-image-openviewpro-docker \
+	hlio-image-openviewpro-qt5 \
 	"
 
 export MACHINE=j722s-evm
@@ -56,7 +58,7 @@ echo 'INHERIT += "rm_work"' >> conf/local.conf
 bitbake ${IMAGE} ${PLUGIN_IMAGES}
 
 if [ "$build_docker" == "yes" ]; then
-	bitbake -c populate_sdk ${IMAGE}
+	bitbake -c populate_sdk ${IMAGE_FULL}
 fi
 
 echo "Moving build output files to ${WORKDIR}/${IMAGE}"
@@ -110,6 +112,7 @@ cp ${WORKDIR}/dfu-files/flash.sh                                           ${WOR
 cp ${WORKDIR}/dfu-files/dfu-tiboot3-j722s-hs-fs-evm-r5.bin                 ${WORKDIR}/${IMAGE}/.
 cp ${WORKDIR}/dfu-files/dfu-tispl.bin                                      ${WORKDIR}/${IMAGE}/.
 cp ${WORKDIR}/dfu-files/dfu-u-boot.img                                     ${WORKDIR}/${IMAGE}/.
+cp ${WORKDIR}/dfu-files/dfu-u-boot-fastboot.img                            ${WORKDIR}/${IMAGE}/.
 cp ${WORKDIR}/dfu-files/boot_settings_dfu.jpg                              ${WORKDIR}/${IMAGE}/.
 cp ${WORKDIR}/dfu-files/boot_settings_xspi.jpg                             ${WORKDIR}/${IMAGE}/.
 
@@ -117,7 +120,8 @@ cp ${YOCTO_DIR}/build/deploy-ti/images/${MACHINE}/tiboot3.bin              			${
 #cp ${YOCTO_DIR}/build/deploy-ti/images/${MACHINE}/tispl.bin                			${WORKDIR}/${IMAGE}/.
 #cp ${YOCTO_DIR}/build/deploy-ti/images/${MACHINE}/u-boot.img               			${WORKDIR}/${IMAGE}/.
 cp ${YOCTO_DIR}/build/deploy-ti/images/${MACHINE}/fitImage               			${WORKDIR}/${IMAGE}/.
-cp ${YOCTO_DIR}/build/deploy-ti/images/${MACHINE}/${IMAGE}-${MACHINE}.rootfs.ext4 	${WORKDIR}/${IMAGE}/.
+cp ${YOCTO_DIR}/build/deploy-ti/images/${MACHINE}/${IMAGE}-${MACHINE}.rootfs.wic.gz ${WORKDIR}/${IMAGE}/.
+cp ${YOCTO_DIR}/build/deploy-ti/images/${MACHINE}/${IMAGE}-${MACHINE}.rootfs.wic.bmap ${WORKDIR}/${IMAGE}/.
 
 echo "Packaging files to ${WORKDIR}/image.${bsp_version_info}.zip"
 rm ${WORKDIR}/image.${bsp_version_info}.zip
