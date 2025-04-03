@@ -52,7 +52,7 @@ variables:
     ${{ if eq( parameters.BSP, 'OpenView') }}: 
       value: 'kirkstone'
     ${{ if eq( parameters.BSP, 'OpenViewPro') }}: 
-      value: 'kirkstone'
+      value: 'scarthgap'
 
    # Pick Resource Group for Service
   - name: VersionPath
