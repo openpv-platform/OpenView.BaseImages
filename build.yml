@@ -21,6 +21,14 @@ parameters:
     values:
     - yes
     - no
+  
+  - name: AddCodesys
+    displayName: Codesys Support
+    type: string
+    default: no
+    values:
+    - yes
+    - no
 
 variables:
   
@@ -32,6 +40,9 @@ variables:
   
   - name: CreateDocker
     value: ${{ parameters.BuildDocker }}
+  
+  - name: CodesysSupport
+    value: ${{ parameters.AddCodesys }}
 
   # Pick BSP Name
   - name: BspBuildName
@@ -165,7 +176,7 @@ jobs:
         echo Version is '$(BSP_VERSION)'
         cd $(BspBuildFolder)
         echo '$(BspBuildFolder)'
-        bash build.sh $(BSP_VERSION) $(CreateDocker)
+        bash build.sh $(BSP_VERSION) $(CreateDocker) $(CodesysSupport)
         if [ $? -ne 0 ]; then
           exit 0
         fi
